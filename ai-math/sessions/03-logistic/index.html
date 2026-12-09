@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="직선 값을 0과 1 사이의 확률로 바꾸는 S자 곡선(시그모이드)을 풍속 자료에 맞추고, 2차시와 같은 갱신식으로 학습하는 3차시 체험활동입니다.">
-<title>3차시 S자 곡선 맞추기 — 로지스틱 회귀</title>
+<meta name="description" content="직선 값을 0과 1 사이의 확률로 바꾸는 S자 곡선(시그모이드)을 풍속 자료에 맞추고, 1차시와 같은 갱신식으로 학습하는 2차시 체험활동입니다.">
+<title>2차시 S자 곡선 맞추기 — 로지스틱 회귀</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -16,16 +16,16 @@
 <body>
 <header class="top">
   <a class="pill" href="../../">← 차시 목록</a>
-  <div class="ttl"><span class="session-tag">3차시</span><b>S자 곡선 맞추기</b></div>
+  <div class="ttl"><span class="session-tag">2차시</span><b>S자 곡선 맞추기</b></div>
   <nav class="step-nav" id="stepNav" aria-label="단계 바로 가기"></nav>
 </header>
 
 <section class="hero">
-  <span class="hero-tag">3차시 · 로지스틱 회귀</span>
+  <span class="hero-tag">2차시 · 로지스틱 회귀</span>
   <h1>S자 곡선 맞추기</h1>
   <p class="hero-q">풍속이 몇 m/s일 때 '나쁨'일 확률이 50%일까?</p>
-  <p class="hero-desc">2차시에는 풍속으로 미세먼지 <b>값</b>을 예측했습니다. 이번에는 "내일 나쁨일까?"처럼 <b>예/아니요</b>를 예측합니다.<br>
-    직선의 값을 0과 1 사이의 <b>확률</b>로 바꿔 주는 S자 곡선 하나만 더하면, 나머지는 2차시와 같습니다.<br>
+  <p class="hero-desc">1차시에는 풍속으로 미세먼지 <b>값</b>을 예측했습니다. 이번에는 "내일 나쁨일까?"처럼 <b>예/아니요</b>를 예측합니다.<br>
+    직선의 값을 0과 1 사이의 <b>확률</b>로 바꿔 주는 S자 곡선 하나만 더하면, 나머지는 1차시와 같습니다.<br>
     아래 Step 1부터 차례로 내려가며 해 보세요.</p>
   <div id="frameStrip"></div>
   <nav class="hero-map" id="heroMap" aria-label="활동 순서"></nav>
@@ -36,7 +36,7 @@
 
   <section class="step" id="s1" data-name="직선으로는 왜 안 될까?">
     <h2><span class="no">Step 1</span>직선으로는 왜 안 될까?</h2>
-    <p class="lead">8일의 기록에 나쁨은 <b>1</b>, 보통은 <b>0</b>으로 적었습니다. 이 점들에 2차시처럼 직선을 맞추면 어떻게 될까요?</p>
+    <p class="lead">8일의 기록에 나쁨은 <b>1</b>, 보통은 <b>0</b>으로 적었습니다. 이 점들에 1차시처럼 직선을 맞추면 어떻게 될까요?</p>
     <ol class="how">
       <li>[직선 맞추기]를 눌러 최소제곱법 직선을 그려 보세요.</li>
       <li>풍속 슬라이더를 6 m/s까지 옮기며 직선의 예측값을 읽어 보세요.</li>
@@ -136,7 +136,7 @@
 
   <section class="step" id="s6" data-name="컴퓨터가 a, b를 찾는 법">
     <h2><span class="no">Step 6</span>컴퓨터가 a, b를 찾는 법</h2>
-    <p class="lead">2차시처럼 손실이 줄어드는 쪽으로 a, b를 조금씩 고칩니다. <b>갱신식의 모양이 2차시와 같습니다.</b></p>
+    <p class="lead">1차시처럼 손실이 줄어드는 쪽으로 a, b를 조금씩 고칩니다. <b>갱신식의 모양이 1차시와 같습니다.</b></p>
     <ol class="how">
       <li>a = 0, b = 0(모든 날 확률 0.5)에서 출발합니다. [한 걸음]을 몇 번 눌러 보세요.</li>
       <li>[100걸음]을 눌러 곡선과 경계가 어디로 가는지 보세요.</li>
@@ -149,7 +149,7 @@
       <h3>왜 그럴까?</h3>
       <p>두 차시의 a 갱신식을 나란히 놓으면, 둘 다 <b>(예측 − 실제) × x의 평균</b>만큼 반대로 움직입니다.</p>
       <div class="tex" id="why6"></div>
-      <p>다른 점은 손실입니다. 2차시는 제곱 오차, 3차시는 <b>로그 손실</b>을 씁니다(아래 '한 걸음 더').</p>
+      <p>다른 점은 손실입니다. 1차시는 제곱 오차, 2차시는 <b>로그 손실</b>을 씁니다(아래 '한 걸음 더').</p>
       <details class="more"><summary>한 걸음 더: 로그 손실 (맛보기)</summary><div id="more6"></div></details>
     </div>
     <div class="check" id="chk6"></div>
@@ -178,7 +178,7 @@
 </main>
 
 <footer class="wrap page-foot">
-  <p>데이터 「우리 동네 공기 일지」는 수업용 가상 데이터입니다. · 교재: 3차시 「로지스틱 회귀: 확률을 예측하기」</p>
+  <p>데이터 「우리 동네 공기 일지」는 수업용 가상 데이터입니다. · 교재: 2차시 「로지스틱 회귀: 확률을 예측하기」</p>
   <p><button type="button" class="pill" id="resetBtn">이 브라우저의 기록 지우기</button></p>
   <nav id="nav" aria-label="차시 이동"></nav>
 </footer>

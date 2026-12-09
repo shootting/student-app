@@ -227,6 +227,6 @@ export function sessionNav(root, n) {
   const i = SESSIONS.findIndex(s => s.n === n);
   const prev = SESSIONS[i - 1], next = SESSIONS[i + 1];
   root.replaceChildren(
-    prev ? el('a', { href: `../${prev.dir}/`, class: 'btn' }, `← ${prev.n}차시 ${prev.app}`) : el('a', { href: '../../', class: 'btn' }, '← 차시 목록'),
-    next ? el('a', { href: `../${next.dir}/`, class: 'btn' }, `${next.n}차시 ${next.app} →`) : el('a', { href: '../../', class: 'btn' }, '차시 목록 →'));
+    prev ? el('a', { href: `../${prev.dir}/`, class: 'btn' }, `← ${prev.n - 1}차시 ${prev.app}`) : el('a', { href: '../../', class: 'btn' }, '← 차시 목록'),
+    next ? el('a', { href: `../${next.dir}/`, class: 'btn' }, `${next.n - 1}차시 ${next.app} →`) : el('a', { href: '../../', class: 'btn' }, '차시 목록 →'));
 }

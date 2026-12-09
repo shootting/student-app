@@ -6,9 +6,9 @@ export { confusion, metrics, roc, auc };
 
 /** 세 모델: eval 묶음의 열 이름과 화면 이름 */
 export const MODELS = [
-  { key: 'pLogistic', name: '로지스틱', from: '3차시 S자 곡선' },
-  { key: 'pTree', name: '질문 나무', from: '4차시 질문 나무' },
-  { key: 'pBayes', name: '증거 저울', from: '5차시 증거 저울' },
+  { key: 'pLogistic', name: '로지스틱', from: '2차시 S자 곡선' },
+  { key: 'pTree', name: '질문 나무', from: '3차시 질문 나무' },
+  { key: 'pBayes', name: '증거 저울', from: '4차시 증거 저울' },
 ];
 export const T_NONE = 1.01;    // 이 임계값이면 경보가 하나도 울리지 않는다(모두 '보통')
 

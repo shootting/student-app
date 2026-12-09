@@ -221,7 +221,7 @@ const act = S.store.get('s4:act', { k: 'sigmoid' });
   tex(t1, '\\tanh z = 2\\sigma(2z) - 1');
   tex(t2, "\\sigma'(z) = \\sigma(z)\\,\\bigl(1 - \\sigma(z)\\bigr) \\le \\tfrac{1}{2}\\cdot\\tfrac{1}{2} = \\tfrac{1}{4}");
   tex($('why4'),'\\text{① } 0 < g(z) < 1 \\qquad \\text{② } z\\text{가 커지면 } g(z)\\text{도 커짐} \\qquad \\text{③ } g\'(z) > 0');
-  S.Check($('chk4'), { id: 4, step: 's4', q: '다섯 함수 가운데 출력을 그대로 \'나쁨일 확률\'로 읽고, 2차시처럼 경사하강법으로 학습할 수도 있는 함수는 무엇일까요?', choices: [
+  S.Check($('chk4'), { id: 4, step: 's4', q: '다섯 함수 가운데 출력을 그대로 \'나쁨일 확률\'로 읽고, 1차시처럼 경사하강법으로 학습할 수도 있는 함수는 무엇일까요?', choices: [
     { t: 'tanh', fb: 'tanh는 z < 0이면 음수를 냅니다. 6일(z = −2)의 값 −0.96은 확률이 될 수 없습니다.' },
     { t: '계단 함수', fb: '0과 1만 내므로 "얼마나 나쁨에 가까운지"를 말하지 못하고, 기울기가 0이라 학습도 멈춥니다.' },
     { t: '시그모이드', ok: true, fb: '맞습니다. 0과 1 사이의 값을 내고, z가 클수록 커지며, 어디서나 기울기가 0보다 큽니다.' },
@@ -295,16 +295,16 @@ const act = S.store.get('s4:act', { k: 'sigmoid' });
     tex(eq, `\\begin{aligned} \\tfrac{1}{n}\\\sum(p_i - y_i)x_i &= ${f(ga, 3)} \\\\ \\tfrac{1}{n}\\\sum(p_i - y_i) &= ${f(gb, 3)} \\\\ a &\\leftarrow ${f2(a)} - ${ETA} \\times (${f(ga, 3)}) \\\\ b &\\leftarrow ${f2(b)} - ${ETA} \\times (${f(gb, 3)}) \\end{aligned}`);
   }
   draw();
-  tex($('why6'), '\\begin{aligned} \\text{2차시:}\\quad a &\\leftarrow a - \\eta \\cdot \\tfrac{2}{n}\\\sum(\\hat y_i - y_i)\\,x_i \\\\ \\text{3차시:}\\quad a &\\leftarrow a - \\eta \\cdot \\tfrac{1}{n}\\\sum(p_i - y_i)\\,x_i \\end{aligned}');
+  tex($('why6'), '\\begin{aligned} \\text{1차시:}\\quad a &\\leftarrow a - \\eta \\cdot \\tfrac{2}{n}\\\sum(\\hat y_i - y_i)\\,x_i \\\\ \\text{2차시:}\\quad a &\\leftarrow a - \\eta \\cdot \\tfrac{1}{n}\\\sum(p_i - y_i)\\,x_i \\end{aligned}');
   const rows = [0.9, 0.5, 0.01].map(p => h('tr', {}, h('td', { class: 'n' }, String(p)), h('td', { class: 'n' }, f2(G.sqErr(1, p))), h('td', { class: 'n' }, f2(G.logErr(1, p)))));
   $('more6').append(
     h('p', { html: '실제로 나쁨(y = 1)이었던 날, 모델이 나쁨 확률 p를 말했다고 합시다. 로그 손실은 −ln p입니다.' }),
     h('div', { class: 'table-wrap' }, h('table', {}, h('tr', {}, h('th', { class: 'n' }, '예측 p'), h('th', { class: 'n' }, '제곱 오차 (1 − p)²'), h('th', { class: 'n' }, '로그 손실 −ln p')), rows)),
     h('p', { html: '"1%라고 자신 있게 틀린" 경우 제곱 오차는 1을 넘지 못하지만, 로그 손실은 4.61로 크게 벌을 줍니다. 그래서 학습이 틀린 확신을 빨리 고칩니다.' }));
-  S.Check($('chk6'), { id: 6, step: 's6', q: '2차시와 3차시의 갱신식에서 같은 점은 무엇일까요?', choices: [
+  S.Check($('chk6'), { id: 6, step: 's6', q: '1차시와 2차시의 갱신식에서 같은 점은 무엇일까요?', choices: [
     { t: '둘 다 (예측 − 실제)에 x를 곱해 평균한 값의 반대쪽으로 a를 움직인다.', ok: true, fb: '맞습니다. 손실은 달라도 "틀린 만큼, x가 큰 날일수록 많이" 고친다는 모양이 같습니다.' },
-    { t: '둘 다 제곱 오차를 손실로 쓴다.', fb: '3차시는 제곱 오차 대신 로그 손실을 씁니다.' },
-    { t: '둘 다 예측값이 직선 ax + b이다.', fb: '3차시의 예측값은 σ(ax + b)인 S자 곡선입니다.' },
+    { t: '둘 다 제곱 오차를 손실로 쓴다.', fb: '2차시는 제곱 오차 대신 로그 손실을 씁니다.' },
+    { t: '둘 다 예측값이 직선 ax + b이다.', fb: '2차시의 예측값은 σ(ax + b)인 S자 곡선입니다.' },
   ] });
 }
 
