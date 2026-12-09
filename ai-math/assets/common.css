@@ -1,0 +1,192 @@
+/* 인공지능 수학 심화 연수 2~6차시 공통 스타일 (CLAUDE.md §4, §6.3) */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --panel: #f6f7f5;
+  --ink: #16191d;
+  --muted: #5a626b;
+  --line: #d8dcd6;
+  --accent: #ff4a1c;      /* 주홍: 연수 기획안과 통일 */
+  --accent-ink: #ffffff;
+  --blue: #1f5fa8;        /* 보조색 */
+  --area: #14917a;        /* 회귀·분류 영역 색 */
+  --ok: #14917a;
+  --bad: #c7381a;
+  --radius: 12px;
+  --font: "Noto Sans KR", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111417;
+    --panel: #1a1e22;
+    --ink: #eceff2;
+    --muted: #a0a9b2;
+    --line: #2e343a;
+    --accent: #ff6a43;
+    --accent-ink: #160a05;
+    --blue: #7fb2ea;
+    --area: #3cc3a6;
+    --ok: #3cc3a6;
+    --bad: #ff7b5c;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16.5px/1.6 var(--font);
+  overflow-x: clip;
+}
+h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(32px, 4vw, 44px); }
+h2 { font-size: clamp(20px, 2.2vw, 26px); }
+h3 { font-size: 18px; }
+p { margin: 0; }
+a { color: var(--blue); }
+.num, output, td.n, .readout b { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+/* 레이아웃 */
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 max(4vw, 16px); }
+.stack { display: grid; gap: 20px; }
+section.block { padding: 20px 0; }
+
+/* 머리 */
+.page-head { padding: 28px 0 12px; }
+.session-tag {
+  display: inline-block;
+  background: var(--area);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.question { font-size: clamp(17px, 1.6vw, 20px); color: var(--muted); margin-top: 8px; }
+
+/* 틀 띠 */
+.frame-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; list-style: none; margin: 14px 0 0; padding: 0; }
+.frame-strip li { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 15px; color: var(--muted); }
+.frame-strip li.on { border-color: var(--area); background: var(--area); color: #fff; font-weight: 700; }
+.frame-strip .arrow { border: 0; padding: 0 2px; }
+
+/* 카드 */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.card > h2, .card > h3 { margin-bottom: 10px; }
+
+/* 실험실: 그림이 가장 큰 영역 */
+.lab { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; }
+.lab .figure { min-height: min(560px, 70vh); position: relative; }
+.lab .figure > canvas, .lab .figure > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lab .side { display: grid; gap: 14px; align-content: start; }
+.placeholder {
+  display: grid; place-items: center; height: 100%; min-height: 240px;
+  border: 1.5px dashed var(--line); border-radius: var(--radius); color: var(--muted);
+}
+
+/* 조작 */
+button, .btn {
+  font: inherit; font-size: 15.5px;
+  min-height: 44px; min-width: 44px; padding: 0 16px;
+  border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  text-decoration: none;
+}
+button.main, .btn.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+input, select, textarea {
+  font: inherit; font-size: 16px; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; min-height: 44px; padding: 8px 12px;
+}
+input[type=range] { width: 100%; padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Slider */
+.slider { display: grid; gap: 2px; }
+.slider .lbl { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.slider output { font-weight: 700; }
+
+/* Readout */
+.readout { display: grid; gap: 2px; }
+.readout span { font-size: 14px; color: var(--muted); }
+.readout b { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+
+/* 손계산 카드 */
+.handcalc ol { margin: 0; padding-left: 22px; display: grid; gap: 14px; }
+.handcalc .answer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.handcalc .answer input { width: 9em; }
+.handcalc .verdict { font-weight: 700; min-height: 1.4em; }
+.handcalc .verdict.ok { color: var(--ok); }
+.handcalc .verdict.bad { color: var(--bad); }
+
+/* 미션 */
+
+/* 탭 */
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.tabs [role=tab][aria-selected=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.formula { display: grid; gap: 10px; overflow-x: auto; }
+.formula > div { padding: 4px 0; border-bottom: 1px dashed var(--line); overflow-x: auto; }
+
+/* 표 */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); font-weight: 700; font-size: 14px; }
+td.n, th.n { text-align: right; }
+pre.sheet-formula { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 14px; overflow-x: auto; margin: 10px 0 0; }
+
+/* 허브 카드 */
+.hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.hub a.card { display: grid; gap: 6px; color: inherit; text-decoration: none; min-height: 44px; }
+.hub a.card:hover { border-color: var(--area); }
+.hub .topic { color: var(--muted); font-size: 15px; }
+
+/* 바닥글 */
+.page-foot { padding: 28px 0 40px; color: var(--muted); font-size: 14px; display: grid; gap: 10px; }
+.page-foot nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+[hidden] { display: none !important; }
+
+/* 600px 미만: 그림 → 조작 → 결과 세로 배치 */
+@media (max-width: 900px) {
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .lab .figure { min-height: 420px; }
+}
+@media (max-width: 600px) {
+  .lab .figure { min-height: 320px; }
+  .card { padding: 14px; }
+}
+
+/* ---------- 확인 문제 (steps.js의 Check·Review, 2·3~6차시 공용) ---------- */
+/* 확인 문제 */
+.check { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.check .q { font-weight: 700; font-size: 16.5px; margin-bottom: 10px; }
+.check .q::before { content: '확인 '; color: var(--area); }
+.check .opts { display: grid; gap: 8px; }
+.check .opts button { justify-content: flex-start; text-align: left; padding: 8px 14px; line-height: 1.45; }
+.check .opts button.ok { border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.check .opts button.no { border-color: var(--bad); color: var(--bad); }
+.check .fb { margin-top: 8px; min-height: 1.6em; font-size: 16px; }
+.check .fb.ok { color: var(--ok); font-weight: 700; }
+.check .fb.no { color: var(--bad); }
+.check .ans { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.check .ans input { width: 8em; }
+
+.check .q.plain::before { content: none; }
+.check .qtag { display: inline-block; margin-right: 8px; padding: 1px 10px; border-radius: 999px; background: var(--area); color: #fff; font-size: 14px; }
+.review { display: grid; gap: 12px; }
+.review .check { margin-top: 0; }
+.review .done-msg { margin: 0; font-weight: 700; color: var(--ok); min-height: 1.6em; }

@@ -1,0 +1,180 @@
+/* 3~6차시 단계 카드 페이지 (2026-12-06 결정).
+ * 위에 짧은 설명(hero)을 두고, 아래로 Step 1 → Step 5 → 손계산 → 미션 카드를 차례로 내려가며 활동한다.
+ * 색·글꼴·다크 모드는 common.css 변수를 쓴다. 그림자 없음, 얇은 테두리 + 둥근 모서리 12px. */
+
+/* ---------- 머리줄 ---------- */
+.top {
+  position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px; padding: 8px max(2vw, 12px); flex-wrap: wrap;
+}
+.top .pill { min-height: 44px; }
+.top .ttl { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.top .ttl .session-tag { margin: 0; }
+.top .ttl b { font-size: 19px; white-space: nowrap; }
+.step-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.step-nav a {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 14.5px;
+}
+.step-nav a.done { border-color: var(--area); color: var(--area); font-weight: 700; }
+.step-nav a.done::after { content: '✓'; }
+.step-nav a:hover { border-color: var(--ink); }
+.pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; background: var(--bg); font-size: 15px; cursor: pointer; }
+
+/* ---------- 맨 위 설명 ---------- */
+.hero { text-align: center; padding: 40px 16px 20px; max-width: 860px; margin: 0 auto; }
+.hero-tag { display: inline-block; font-size: 14px; font-weight: 700; color: var(--area); border: 1px solid var(--area); border-radius: 999px; padding: 3px 12px; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(32px, 5vw, 44px); margin-bottom: 10px; }
+.hero-q { font-size: clamp(18px, 2vw, 21px); font-weight: 700; margin-bottom: 12px; }
+.hero-desc { font-size: 17px; line-height: 1.8; color: var(--muted); word-break: keep-all; }
+.hero-desc b { color: var(--ink); }
+.hero .frame-strip { justify-content: center; margin-top: 18px; }
+.hero-map { margin: 22px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; text-align: left; }
+.hero-map a { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; min-height: 44px; }
+.hero-map a span { font-size: 13px; color: var(--area); font-weight: 700; }
+.hero-map a b { font-size: 15.5px; font-weight: 500; line-height: 1.4; }
+.hero-map a:hover { border-color: var(--area); }
+
+.boot { padding: 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); }
+
+/* ---------- 단계 카드 ---------- */
+.steps { display: grid; gap: 20px; padding-bottom: 20px; max-width: 1180px; }
+.step { border: 1px solid var(--line); border-radius: 12px; padding: 24px clamp(14px, 2.4vw, 28px); background: var(--bg); scroll-margin-top: 76px; }
+.step > h2 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: clamp(22px, 2.4vw, 27px); }
+.step > h2 .no { font-size: 15px; font-weight: 700; color: #fff; background: var(--area); border-radius: 999px; padding: 2px 12px; }
+.step .lead { font-size: 17.5px; line-height: 1.75; margin-bottom: 10px; word-break: keep-all; }
+.step .lead b, .why b { color: var(--accent); }
+.how { margin: 0 0 16px; padding: 12px 16px 12px 36px; background: var(--panel); border-radius: 12px; font-size: 16px; line-height: 1.7; }
+.how::before { content: '이렇게 해 보세요'; display: block; margin-left: -20px; font-weight: 700; font-size: 14.5px; color: var(--muted); }
+
+/* 그림 + 조작 */
+.sim { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.sim.wide { grid-template-columns: minmax(0, 1fr); }
+.sim.wide .fig { max-width: 960px; width: 100%; justify-self: center; }
+.fig { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; }
+.fig svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.side { display: grid; gap: 14px; align-content: start; }
+.side .slider { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.side .slider .lbl { font-size: 16px; }
+.info { background: var(--panel); border-radius: 12px; padding: 12px 14px; font-size: 16px; line-height: 1.75; }
+.info b { color: var(--accent); }
+.info .big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.info .tex, .why .tex { overflow-x: auto; overflow-y: hidden; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.btns button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.nums div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: grid; }
+.nums span { font-size: 14px; color: var(--muted); }
+.nums strong { font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+
+/* 왜 그럴까 */
+.why { margin-top: 18px; border-left: 4px solid var(--area); padding: 4px 0 4px 16px; font-size: 16.5px; line-height: 1.8; }
+.why h3 { font-size: 17px; margin-bottom: 4px; color: var(--area); }
+.why p + p { margin-top: 6px; }
+.why .tex { margin: 6px 0; }
+.more { margin-top: 14px; border: 1px dashed var(--line); border-radius: 12px; padding: 4px 14px; }
+.more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--blue); }
+.more > div { padding: 0 0 12px; font-size: 16px; line-height: 1.8; }
+
+/* 확인 문제(.check)는 common.css에 있다(2차시 정리 문제와 함께 쓴다) */
+
+/* 손계산 칸 */
+.calc { width: 100%; border-collapse: collapse; font-size: 17px; }
+.calc th, .calc td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+.calc th { background: var(--panel); color: var(--ink); font-size: 15px; }
+.calc td.lab { text-align: left; }
+.calc input, .eqs input { width: 6.2em; min-height: 44px; text-align: center; font-size: 17px; padding: 4px 6px; font-variant-numeric: tabular-nums; }
+.calc input.ok, .eqs input.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--bg)); }
+.calc input.no, .eqs input.no { border-color: var(--bad); }
+.eqs { display: grid; gap: 10px; margin-top: 14px; font-size: 17px; }
+.eqs label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.given { font-size: 15.5px; color: var(--muted); margin: 8px 0; }
+.calc-wrap { overflow-x: auto; }
+.done-msg { margin-top: 12px; font-weight: 700; color: var(--ok); min-height: 1.6em; }
+
+/* 결과 코드 */
+.rc { display: grid; gap: 10px; }
+.rc .row input { flex: 1 1 10em; }
+.rc textarea { width: 100%; font: 14px/1.4 ui-monospace, monospace; }
+
+/* SVG 글자색 */
+.fig text { font-family: var(--font); fill: var(--ink); }
+.fig .t-muted { fill: var(--muted); }
+.fig .t-accent { fill: var(--accent); }
+.fig .t-blue { fill: var(--blue); }
+.fig .t-area { fill: var(--area); }
+.fig .t-b { font-weight: 700; }
+.fig .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.fig .mv { transition: transform .6s ease; }
+.fig .hit { cursor: pointer; }
+.fig .hit:focus-visible { outline: none; }
+.fig .hit:focus-visible > :first-child { stroke: var(--blue); stroke-width: 4; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; font-size: 16px; }
+.toast.show { opacity: 1; }
+
+@media (max-width: 860px) {
+  .sim { grid-template-columns: minmax(0, 1fr); }
+  .step-nav { margin-left: 0; width: 100%; }
+}
+@media (max-width: 600px) {
+  .hero { padding-top: 24px; }
+  .hero-desc { font-size: 16px; }
+  .step { padding: 18px 14px; }
+  .top .ttl b { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- 한 화면 배치 (2026-12-06): Step 카드 = 화면 한 장 ---------- */
+.step { scroll-margin-top: var(--topH, 76px); }
+.tabs { display: flex; gap: 6px; }
+.tabs button { flex: 1 1 0; min-height: 44px; padding: 0 8px; border-radius: 10px; font-size: 15.5px; font-weight: 700; color: var(--muted); }
+.tabs button[aria-selected=true] { background: var(--area); border-color: var(--area); color: #fff; }
+.tabs button.done::after { content: ' ✓'; }
+.panel { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.pane { display: grid; gap: 12px; align-content: start; min-height: 0; }
+.pane > .how, .pane > .why, .pane > .check, .pane > .more { margin: 0; }
+.pane > .side { gap: 12px; }
+.fit-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.fit-body.nofig { grid-template-columns: minmax(0, 1fr); }
+.fit-fig .fig { margin: 0 auto; }
+.fit-calc { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+.fit-calc .eqs { margin-top: 0; }
+@media (min-width: 861px) {
+  .step.fit { min-height: var(--avail, auto); padding-top: 18px; padding-bottom: 18px; }
+  .step.fit > h2 { margin-bottom: 4px; }
+  .step.fit > .lead { margin-bottom: 12px; }
+  .fit-fig .fig { max-width: calc(var(--figH, 600px) * var(--ar, 1.6)); }
+  .panel { max-height: var(--figH, none); }
+  .pane { overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  .nofig .panel { max-height: none; }
+  .nofig .pane { overflow: visible; }
+}
+@media (max-width: 860px) {
+  .fit-body, .fit-calc { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 861px) {
+  main.wrap.steps { max-width: 1760px; padding-left: max(2vw, 16px); padding-right: max(2vw, 16px); }
+}
+/* 높이가 낮은 화면(노트북 768px 등): 글자·여백을 줄여 한 화면에 */
+@media (min-width: 861px) and (max-height: 880px) {
+  .step.fit { padding-top: 12px; padding-bottom: 12px; }
+  .step.fit > h2 { font-size: 22px; margin-bottom: 2px; }
+  .step.fit > .lead { font-size: 16px; line-height: 1.55; margin-bottom: 8px; }
+  .fit-body { grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); gap: 16px; }
+  .panel, .pane { gap: 8px; }
+  .pane .how { font-size: 15px; line-height: 1.55; padding: 8px 12px 8px 30px; }
+  .pane .how::before { font-size: 13.5px; }
+  .pane .side { gap: 8px; }
+  .side .slider { padding: 6px 10px; }
+  .info { padding: 8px 12px; font-size: 15px; line-height: 1.6; }
+  .info .big { font-size: 24px; }
+  .nums strong { font-size: 20px; }
+  .nums div { padding: 6px 8px; }
+  .why { font-size: 15.5px; line-height: 1.7; }
+  .check { padding: 10px 12px; }
+  .check .q { font-size: 15.5px; margin-bottom: 6px; }
+  .check .opts { gap: 6px; }
+  .check .opts button { min-height: 44px; padding: 6px 12px; }
+  .nofig .side .check p { margin: 2px 0; }
+}

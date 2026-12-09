@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="12일의 기록 카드를 질문으로 나누며 엔트로피·지니 불순도와 정보 이득으로 좋은 질문을 고르고 의사결정나무를 키우는 4차시 체험활동입니다.">
+<title>4차시 질문 나무 키우기 — 의사결정나무</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/steps.css">
+</head>
+<body>
+<header class="top">
+  <a class="pill" href="../../">← 차시 목록</a>
+  <div class="ttl"><span class="session-tag">4차시</span><b>질문 나무 키우기</b></div>
+  <nav class="step-nav" id="stepNav" aria-label="단계 바로 가기"></nav>
+</header>
+
+<section class="hero">
+  <span class="hero-tag">4차시 · 의사결정나무</span>
+  <h1>질문 나무 키우기</h1>
+  <p class="hero-q">어떤 질문을 먼저 던져야 '나쁨'을 가장 잘 가를까?</p>
+  <p class="hero-desc">12일의 기록 카드를 "서풍인가?" 같은 <b>질문 하나로 두 무더기</b>로 나눕니다.<br>
+    한쪽에 '나쁨'만, 다른 쪽에 '보통'만 모이면 좋은 질문입니다. 무더기가 <b>얼마나 섞였는지</b>를 숫자로 재면,<br>
+    컴퓨터도 좋은 질문을 차례로 골라 나무를 키울 수 있습니다. 아래 Step 1부터 해 보세요.</p>
+  <div id="frameStrip"></div>
+  <nav class="hero-map" id="heroMap" aria-label="활동 순서"></nav>
+</section>
+
+<main class="wrap steps">
+  <p class="boot" id="boot">활동을 불러오는 중입니다. 계속 이 글만 보이면 웹 서버 주소(http://…)로 열어 주세요.</p>
+
+  <section class="step" id="s1" data-name="카드 나누기">
+    <h2><span class="no">Step 1</span>카드 나누기</h2>
+    <p class="lead">카드 한 장이 하루입니다. 위 띠가 <b>주홍이면 다음 날 나쁨</b>, 파랑이면 보통입니다. 질문 하나를 골라 카드를 두 무더기로 나눠 봅시다.</p>
+    <ol class="how">
+      <li>아래 질문 버튼 세 개를 하나씩 눌러 보세요. 카드가 '예'와 '아니요' 무더기로 나뉩니다.</li>
+      <li>어느 질문이 나쁨과 보통을 가장 <b>깨끗하게</b> 갈랐는지 눈으로 비교해 보세요.</li>
+    </ol>
+    <div class="sim wide">
+      <div class="side" id="side1"></div>
+      <div class="fig"><svg id="fig1" role="img" aria-label="12일 카드와 두 무더기"></svg></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>좋은 질문은 답을 듣고 나면 <b>헷갈림이 줄어드는</b> 질문입니다. "서풍인가?"에 '아니요'인 무더기에는 보통만 남아, 더 물어볼 필요가 없습니다.</p>
+      <p>하지만 눈으로 비교하기 어려운 경우도 많습니다. 그래서 Step 2에서 "섞인 정도"를 숫자로 만듭니다.</p>
+    </div>
+    <div class="check" id="chk1"></div>
+  </section>
+
+  <section class="step" id="s2" data-name="섞인 정도를 숫자로">
+    <h2><span class="no">Step 2</span>섞인 정도를 숫자로</h2>
+    <p class="lead">무더기가 얼마나 섞였는지를 <b>불순도</b>라고 합니다. 한 가지로만 이루어지면 0, 반반이면 가장 큽니다. 대표적인 재기 방법이 <b>엔트로피</b>와 <b>지니</b>입니다.</p>
+    <ol class="how">
+      <li>8장짜리 무더기에서 나쁨 카드 수를 0부터 8까지 바꿔 보세요.</li>
+      <li>[엔트로피] [지니]를 바꿔 가며 언제 0이 되고 언제 가장 커지는지 보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig2" role="img" aria-label="나쁨 비율에 따른 불순도 그래프"></svg></div>
+      <div class="side" id="side2"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>나쁨 비율을 p, 보통 비율을 1 − p라 하면 두 불순도는 다음과 같습니다.</p>
+      <div class="tex" id="why2"></div>
+      <p>p = 0이나 1이면 log₂1 = 0이라 엔트로피가 0입니다. p = 1/2이면 −½·(−1) − ½·(−1) = 1로 가장 큽니다. 지니도 같은 모양이며 최댓값이 0.5입니다.</p>
+      <details class="more"><summary>한 걸음 더: 엔트로피는 '평균 질문 수'</summary><div>
+        <p>엔트로피는 "답을 알아내려면 예/아니요 질문을 평균 몇 번 해야 하나"를 나타냅니다. 나쁨과 보통이 반반이면 질문 1번이 꼭 필요하므로 1, 전부 나쁨이면 물을 필요가 없으므로 0입니다.</p>
+      </div></details>
+    </div>
+    <div class="check" id="chk2"></div>
+  </section>
+
+  <section class="step" id="s3" data-name="정보 이득">
+    <h2><span class="no">Step 3</span>정보 이득: 질문의 점수</h2>
+    <p class="lead">질문으로 나누기 <b>전</b>의 불순도에서 나눈 <b>뒤</b>의 불순도(날 수로 가중 평균)를 뺀 값이 <b>정보 이득</b>입니다. 이득이 클수록 좋은 질문입니다.</p>
+    <ol class="how">
+      <li>질문을 골라 '나누기 전 → 나눈 뒤' 막대가 얼마나 줄어드는지 보세요.</li>
+      <li>오른쪽 순위표에서 이득이 가장 큰 질문을 찾아보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig3" role="img" aria-label="나누기 전후 불순도 막대"></svg></div>
+      <div class="side" id="side3"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <div class="tex" id="why3"></div>
+      <p>날 수로 가중 평균하는 까닭은, 큰 무더기가 깨끗해지는 것이 작은 무더기가 깨끗해지는 것보다 더 중요하기 때문입니다.</p>
+    </div>
+    <div class="check" id="chk3"></div>
+  </section>
+
+  <section class="step" id="s4" data-name="나무 키우기">
+    <h2><span class="no">Step 4</span>나무 키우기</h2>
+    <p class="lead">첫 질문으로 나눈 두 무더기에 <b>한 번 더</b> 질문하면 깊이 2의 나무가 됩니다. 맨 끝 무더기(잎)는 <b>나쁨 비율</b>로 예보합니다.</p>
+    <ol class="how">
+      <li>첫 질문과, 두 무더기 각각의 다음 질문을 골라 나무를 만들어 보세요.</li>
+      <li>[정보 이득으로 자동]을 눌러 컴퓨터가 만든 나무와 비교해 보세요.</li>
+    </ol>
+    <div class="sim wide">
+      <div class="side" id="side4"></div>
+      <div class="fig"><svg id="fig4" role="img" aria-label="질문 나무 그림"></svg></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>잎에 남은 날들의 나쁨 비율이 그 잎의 <b>나쁨 확률</b>입니다. 비율이 0.5 이상이면 '나쁨'으로 예보합니다. 이 비율이 6차시에서 쓰는 질문 나무의 확률입니다.</p>
+      <details class="more"><summary>한 걸음 더: 너무 깊은 나무, 그리고 숲</summary><div id="more4"></div></details>
+    </div>
+    <div class="check" id="chk4"></div>
+  </section>
+
+  <section class="step" id="wrap" data-name="활동 정리">
+    <h2><span class="no">정리</span>활동을 정리하는 확인 문제</h2>
+    <p class="lead">Step 1부터 지금까지 해 본 것을 되짚어 봅니다. 위 그림으로 돌아가 다시 해 보며 풀어도 좋습니다.</p>
+    <div class="review" id="review"></div>
+  </section>
+
+  <section class="step" id="hand" data-name="손계산">
+    <h2><span class="no">손계산</span>"서풍인가?"의 정보 이득</h2>
+    <p class="lead">12일을 바람 방향으로 나눕니다(나누기 전: 나쁨 6, 보통 6 → 엔트로피 1, 지니 0.5). 맞으면 초록색이 되고 다음 칸으로 넘어갑니다.</p>
+    <p class="given">log₂ 값: log₂(3/4) ≈ −0.415, log₂(1/4) = −2 · 소수 셋째 자리까지, 분수(3/4)로 적어도 됩니다</p>
+    <div class="calc-wrap" id="calcTable"></div>
+    <div class="eqs" id="calcEqs"></div>
+    <p class="done-msg" id="calcMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="step" id="more" data-name="스프레드시트와 결과 보내기">
+    <h2><span class="no">더 하기</span>스프레드시트와 결과 보내기</h2>
+    <details class="more"><summary>스프레드시트로 해 보기</summary><div id="sheet"></div></details>
+    <div style="margin-top:18px" id="result"></div>
+  </section>
+</main>
+
+<footer class="wrap page-foot">
+  <p>데이터 「우리 동네 공기 일지」는 수업용 가상 데이터입니다. · 교재: 4차시 「의사결정나무: 불순도와 정보 이득」</p>
+  <p><button type="button" class="pill" id="resetBtn">이 브라우저의 기록 지우기</button></p>
+  <nav id="nav" aria-label="차시 이동"></nav>
+</footer>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script type="module" src="activity.js"></script>
+</body>
+</html>

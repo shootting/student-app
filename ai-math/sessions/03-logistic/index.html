@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="직선 값을 0과 1 사이의 확률로 바꾸는 S자 곡선(시그모이드)을 풍속 자료에 맞추고, 2차시와 같은 갱신식으로 학습하는 3차시 체험활동입니다.">
+<title>3차시 S자 곡선 맞추기 — 로지스틱 회귀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/steps.css">
+</head>
+<body>
+<header class="top">
+  <a class="pill" href="../../">← 차시 목록</a>
+  <div class="ttl"><span class="session-tag">3차시</span><b>S자 곡선 맞추기</b></div>
+  <nav class="step-nav" id="stepNav" aria-label="단계 바로 가기"></nav>
+</header>
+
+<section class="hero">
+  <span class="hero-tag">3차시 · 로지스틱 회귀</span>
+  <h1>S자 곡선 맞추기</h1>
+  <p class="hero-q">풍속이 몇 m/s일 때 '나쁨'일 확률이 50%일까?</p>
+  <p class="hero-desc">2차시에는 풍속으로 미세먼지 <b>값</b>을 예측했습니다. 이번에는 "내일 나쁨일까?"처럼 <b>예/아니요</b>를 예측합니다.<br>
+    직선의 값을 0과 1 사이의 <b>확률</b>로 바꿔 주는 S자 곡선 하나만 더하면, 나머지는 2차시와 같습니다.<br>
+    아래 Step 1부터 차례로 내려가며 해 보세요.</p>
+  <div id="frameStrip"></div>
+  <nav class="hero-map" id="heroMap" aria-label="활동 순서"></nav>
+</section>
+
+<main class="wrap steps">
+  <p class="boot" id="boot">활동을 불러오는 중입니다. 계속 이 글만 보이면 웹 서버 주소(http://…)로 열어 주세요.</p>
+
+  <section class="step" id="s1" data-name="직선으로는 왜 안 될까?">
+    <h2><span class="no">Step 1</span>직선으로는 왜 안 될까?</h2>
+    <p class="lead">8일의 기록에 나쁨은 <b>1</b>, 보통은 <b>0</b>으로 적었습니다. 이 점들에 2차시처럼 직선을 맞추면 어떻게 될까요?</p>
+    <ol class="how">
+      <li>[직선 맞추기]를 눌러 최소제곱법 직선을 그려 보세요.</li>
+      <li>풍속 슬라이더를 6 m/s까지 옮기며 직선의 예측값을 읽어 보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig1" role="img" aria-label="풍속과 나쁨 여부(0 또는 1) 산점도와 직선"></svg></div>
+      <div class="side" id="side1"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>확률은 언제나 <b>0과 1 사이</b>에 있어야 합니다. 그런데 직선은 끝없이 올라가거나 내려가므로, 풍속이 크면 0보다 작은 값을 냅니다.</p>
+      <p>그래서 직선의 값을 0과 1 사이로 "눌러 담는" 함수가 필요합니다. 그것이 Step 2의 S자 함수입니다.</p>
+    </div>
+    <div class="check" id="chk1"></div>
+  </section>
+
+  <section class="step" id="s2" data-name="S자 함수 σ(z)">
+    <h2><span class="no">Step 2</span>S자 함수 σ(z)</h2>
+    <p class="lead">시그모이드 함수 σ(z)는 어떤 수 z를 넣어도 <b>0과 1 사이</b>의 값을 냅니다. z가 클수록 1에, 작을수록 0에 가까워집니다.</p>
+    <ol class="how">
+      <li>z 슬라이더를 움직이며 σ(z)의 값을 읽어 보세요.</li>
+      <li>σ(z)가 정확히 0.5가 되는 z를 찾아보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig2" role="img" aria-label="시그모이드 함수 그래프"></svg></div>
+      <div class="side" id="side2"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <div class="tex" id="why2"></div>
+      <p>e<sup>−z</sup>는 언제나 양수이므로 분모 1 + e<sup>−z</sup>는 1보다 큽니다. 그래서 σ(z)는 0과 1 사이입니다.</p>
+      <p>z가 커지면 e<sup>−z</sup>가 0에 가까워져 σ(z)는 1에, z가 작아지면 e<sup>−z</sup>가 매우 커져 σ(z)는 0에 가까워집니다. z = 0이면 e<sup>0</sup> = 1이므로 σ(0) = 1/2입니다.</p>
+    </div>
+    <div class="check" id="chk2"></div>
+  </section>
+
+  <section class="step" id="s3" data-name="곡선을 점에 맞추기">
+    <h2><span class="no">Step 3</span>곡선을 점에 맞추기</h2>
+    <p class="lead">직선값 <b>z = ax + b</b>를 σ에 넣으면 S자 곡선 <b>p = σ(ax + b)</b>가 됩니다. p ≥ 0.5이면 '나쁨', p &lt; 0.5이면 '보통'으로 예보합니다.</p>
+    <ol class="how">
+      <li>a, b 슬라이더로 곡선을 점들에 맞춰 보세요. 틀린 날은 빈 동그라미로 보입니다.</li>
+      <li>확률이 0.5가 되는 풍속(점선)이 어디에 오는지 보세요. 이것이 <b>결정 경계</b>입니다.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig3" role="img" aria-label="나쁨 여부 점과 S자 곡선, 결정 경계"></svg></div>
+      <div class="side" id="side3"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>Step 2에서 σ(z) = 0.5가 되는 것은 z = 0일 때뿐이었습니다. 그래서 확률이 50%인 풍속은 다음 식에서 나옵니다.</p>
+      <div class="tex" id="why3"></div>
+      <p>a &lt; 0이면 풍속이 셀수록 확률이 내려가는 곡선이고, |a|가 클수록 경계 근처에서 확률이 급하게 바뀝니다.</p>
+    </div>
+    <div class="check" id="chk3"></div>
+  </section>
+
+  <section class="step" id="s4" data-name="활성화 함수 갈아끼우기">
+    <h2><span class="no">Step 4</span>활성화 함수 갈아끼우기</h2>
+    <p class="lead">직선값 z 다음에 끼우는 함수 g(z)를 <b>활성화 함수</b>라고 합니다. σ 대신 다른 함수를 끼우면 8일의 출력이 어떻게 될까요?</p>
+    <ol class="how">
+      <li>[항등 함수] [계단 함수] [시그모이드] [tanh] [ReLU]를 차례로 눌러 8일의 출력 g(z)를 보세요. 모델은 Step 3의 예제 값 z = −2x + 6입니다.</li>
+      <li>z 슬라이더로 g′(z)(기울기)를 읽어 보세요. 0이 되는 곳이 있는 함수는 무엇일까요?</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig4" role="img" aria-label="활성화 함수 그래프와 8일의 출력"></svg></div>
+      <div class="side" id="side4"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>출력을 '나쁨일 확률'로 읽고 학습까지 하려면 함수 g가 세 가지를 갖춰야 합니다.</p>
+      <div class="tex" id="why4"></div>
+      <p>① 확률이므로 0과 1 사이, ② z가 클수록 나쁨에 가까워야 하고, ③ 학습은 기울기를 따라 내려가는데 합성함수의 미분으로 기울기에 g′(z)가 곱해지므로 g′(z)가 0이면 a, b가 움직이지 않습니다. 다섯 함수 중 셋을 모두 갖춘 것은 시그모이드뿐입니다.</p>
+      <details class="more"><summary>한 걸음 더: tanh와 ReLU는 어디에 쓰일까? (맛보기)</summary><div id="more4"></div></details>
+    </div>
+    <div class="check" id="chk4"></div>
+  </section>
+
+  <section class="step" id="s5" data-name="오즈로 읽기">
+    <h2><span class="no">Step 5</span>오즈로 읽기</h2>
+    <p class="lead"><b>오즈</b>는 "나쁨일 가능성이 보통일 가능성의 몇 배인가"입니다. 오즈 = p / (1 − p). 오즈에 로그를 씌우면 놀랍게도 다시 직선 z가 나옵니다.</p>
+    <ol class="how">
+      <li>[확률] [오즈] [로그 오즈] 버튼을 눌러 같은 모델(a = −2, b = 6)을 세 가지 눈금으로 보세요.</li>
+      <li>풍속 슬라이더를 움직이며 세 값을 비교해 보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig5" role="img" aria-label="확률, 오즈, 로그 오즈 그래프"></svg></div>
+      <div class="side" id="side5"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>p = 1/(1 + e<sup>−z</sup>)에서 1 − p를 구해 나누면 됩니다.</p>
+      <div class="tex" id="why5"></div>
+      <p>그래서 로지스틱 회귀는 "로그 오즈를 직선으로 예측하는 모델"이라고도 말합니다.</p>
+    </div>
+    <div class="check" id="chk5"></div>
+  </section>
+
+  <section class="step" id="s6" data-name="컴퓨터가 a, b를 찾는 법">
+    <h2><span class="no">Step 6</span>컴퓨터가 a, b를 찾는 법</h2>
+    <p class="lead">2차시처럼 손실이 줄어드는 쪽으로 a, b를 조금씩 고칩니다. <b>갱신식의 모양이 2차시와 같습니다.</b></p>
+    <ol class="how">
+      <li>a = 0, b = 0(모든 날 확률 0.5)에서 출발합니다. [한 걸음]을 몇 번 눌러 보세요.</li>
+      <li>[100걸음]을 눌러 곡선과 경계가 어디로 가는지 보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig6" role="img" aria-label="학습하며 움직이는 S자 곡선"></svg></div>
+      <div class="side" id="side6"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>두 차시의 a 갱신식을 나란히 놓으면, 둘 다 <b>(예측 − 실제) × x의 평균</b>만큼 반대로 움직입니다.</p>
+      <div class="tex" id="why6"></div>
+      <p>다른 점은 손실입니다. 2차시는 제곱 오차, 3차시는 <b>로그 손실</b>을 씁니다(아래 '한 걸음 더').</p>
+      <details class="more"><summary>한 걸음 더: 로그 손실 (맛보기)</summary><div id="more6"></div></details>
+    </div>
+    <div class="check" id="chk6"></div>
+  </section>
+
+  <section class="step" id="wrap" data-name="활동 정리">
+    <h2><span class="no">정리</span>활동을 정리하는 확인 문제</h2>
+    <p class="lead">Step 1부터 지금까지 해 본 것을 되짚어 봅니다. 위 그림으로 돌아가 다시 해 보며 풀어도 좋습니다.</p>
+    <div class="review" id="review"></div>
+  </section>
+
+  <section class="step" id="hand" data-name="손계산">
+    <h2><span class="no">손계산</span>a = −2, b = 6으로 예보하기</h2>
+    <p class="lead">종이에 먼저 계산하고 칸에 적어 보세요. 맞으면 초록색이 되고 다음 칸으로 넘어갑니다.</p>
+    <p class="given">e<sup>−z</sup> 값: e<sup>−4</sup> = 0.018, e<sup>−2</sup> = 0.135, e<sup>1</sup> = 2.718, e<sup>2</sup> = 7.389 · p는 소수 둘째 자리까지</p>
+    <div class="calc-wrap" id="calcTable"></div>
+    <div class="eqs" id="calcEqs"></div>
+    <p class="done-msg" id="calcMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="step" id="more" data-name="스프레드시트와 결과 보내기">
+    <h2><span class="no">더 하기</span>스프레드시트와 결과 보내기</h2>
+    <details class="more"><summary>스프레드시트로 해 보기</summary><div id="sheet"></div></details>
+    <div style="margin-top:18px" id="result"></div>
+  </section>
+</main>
+
+<footer class="wrap page-foot">
+  <p>데이터 「우리 동네 공기 일지」는 수업용 가상 데이터입니다. · 교재: 3차시 「로지스틱 회귀: 확률을 예측하기」</p>
+  <p><button type="button" class="pill" id="resetBtn">이 브라우저의 기록 지우기</button></p>
+  <nav id="nav" aria-label="차시 이동"></nav>
+</footer>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script type="module" src="activity.js"></script>
+</body>
+</html>

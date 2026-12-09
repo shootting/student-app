@@ -17,6 +17,7 @@
       --blue:  #c5d8f0;
       --yellow:#f5eab0;
       --purple:#d8c8f0;
+      --green: #c8e8d4;
     }
 
     body {
@@ -231,7 +232,7 @@
     /* ── CARDS ── */
     .cards {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 1.2rem;
       align-items: stretch;
     }
@@ -313,6 +314,7 @@
     .card-illust.blue   { background: var(--blue); }
     .card-illust.yellow { background: var(--yellow); }
     .card-illust.purple { background: var(--purple); }
+    .card-illust.green  { background: var(--green); }
 
     /* ── SVG ILLUSTRATIONS ── */
     .illust-svg {
@@ -425,7 +427,7 @@
     <!-- HERO -->
     <section class="hero">
       <h1>고등 수학<br>콘텐츠.</h1>
-      <p>수학이 즐거워지는 공간.<br>직접 체험하고 자기주도적으로 학습하며 수학적 사고력을 키워보세요.<br>확률과 통계, 미적분, 기하까지 흥미롭게 체험할 수 있습니다.</p>
+      <p>수학이 즐거워지는 공간.<br>직접 체험하고 자기주도적으로 학습하며 수학적 사고력을 키워보세요.<br>확률과 통계, 미적분, 기하, 인공지능 수학까지 흥미롭게 체험할 수 있습니다.</p>
 
       <button class="btn-subscribe" onclick="openModal()">문의하기</button>
     </section>
@@ -543,6 +545,43 @@
             <!-- Nose/smile -->
             <circle cx="195" cy="47" r="1.5" fill="#c080b0" opacity="0.7"/>
             <path d="M 191 51 Q 195 55 199 51" stroke="#7050a8" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.65"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- Card 4: 인공지능 심화 -->
+      <a class="card" href="ai-math/">
+        <div class="card-top">
+          <div class="card-header">
+            <span class="tag">인공지능 수학</span>
+            <span class="arrow-icon">↗</span>
+          </div>
+          <h2>인공지능<br>심화</h2>
+          <p>데이터로 배우는 기계. 회귀와 분류 모델 속 수학 원리를 직접 조작하며 탐구합니다.</p>
+        </div>
+        <div class="card-illust green">
+          <svg class="illust-svg" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+            <!-- Sigmoid curve -->
+            <path d="M 20 140 C 100 140, 110 40, 220 38" stroke="#5aa878" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+            <!-- Data points: class 0 (bottom) and class 1 (top) -->
+            <circle cx="35" cy="140" r="5" fill="#7cc098" opacity="0.7"/>
+            <circle cx="62" cy="140" r="5" fill="#7cc098" opacity="0.7"/>
+            <circle cx="90" cy="140" r="5" fill="#7cc098" opacity="0.7"/>
+            <circle cx="140" cy="38" r="5" fill="#4a9868" opacity="0.75"/>
+            <circle cx="172" cy="38" r="5" fill="#4a9868" opacity="0.75"/>
+            <circle cx="205" cy="38" r="5" fill="#4a9868" opacity="0.75"/>
+            <!-- Decision boundary -->
+            <line x1="118" y1="20" x2="118" y2="150" stroke="#4a9868" stroke-width="1.6" opacity="0.4" stroke-dasharray="5,4"/>
+            <!-- Small network nodes top left -->
+            <line x1="30" y1="30" x2="62" y2="48" stroke="#5aa878" stroke-width="1.5" opacity="0.45"/>
+            <line x1="30" y1="66" x2="62" y2="48" stroke="#5aa878" stroke-width="1.5" opacity="0.45"/>
+            <circle cx="30" cy="30" r="7" fill="#a8dcbc" opacity="0.8"/>
+            <circle cx="30" cy="66" r="7" fill="#a8dcbc" opacity="0.8"/>
+            <!-- Cute face on output node -->
+            <circle cx="62" cy="48" r="15" fill="#90d0a8" opacity="0.75"/>
+            <circle cx="57" cy="46" r="2.5" fill="#2f7a50" opacity="0.7"/>
+            <circle cx="67" cy="46" r="2.5" fill="#2f7a50" opacity="0.7"/>
+            <path d="M 56 52 Q 62 57 68 52" stroke="#2f7a50" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
           </svg>
         </div>
       </a>

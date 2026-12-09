@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="3~5차시에서 만든 세 예보 모델을 혼동행렬, 정밀도·재현율, ROC 곡선과 AUC로 채점하고 상황에 맞는 모델과 임계값을 고르는 6차시 체험활동입니다.">
+<title>6차시 예보 성적표 — 분류 모델 평가</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/steps.css">
+</head>
+<body>
+<header class="top">
+  <a class="pill" href="../../">← 차시 목록</a>
+  <div class="ttl"><span class="session-tag">6차시</span><b>예보 성적표</b></div>
+  <nav class="step-nav" id="stepNav" aria-label="단계 바로 가기"></nav>
+</header>
+
+<section class="hero">
+  <span class="hero-tag">6차시 · 분류 모델 평가</span>
+  <h1>예보 성적표</h1>
+  <p class="hero-q">세 예보 모델 중 어느 것을 믿을까? 경보는 몇 %부터 울릴까?</p>
+  <p class="hero-desc">3~5차시에서 만든 세 모델(S자 곡선, 질문 나무, 증거 저울)은 날마다 <b>'나쁨일 확률'</b>을 냅니다.<br>
+    확률이 기준(<b>임계값</b>) 이상이면 경보를 울립니다. 새로운 20일에 대해 경보가 맞았는지 <b>네 칸 표</b>로 정리하면,<br>
+    모델을 여러 방법으로 채점하고 상황에 맞는 모델과 임계값을 고를 수 있습니다.</p>
+  <div id="frameStrip"></div>
+  <nav class="hero-map" id="heroMap" aria-label="활동 순서"></nav>
+</section>
+
+<main class="wrap steps">
+  <p class="boot" id="boot">활동을 불러오는 중입니다. 계속 이 글만 보이면 웹 서버 주소(http://…)로 열어 주세요.</p>
+
+  <section class="step" id="s1" data-name="경보의 네 칸">
+    <h2><span class="no">Step 1</span>경보의 네 칸 (혼동행렬)</h2>
+    <p class="lead">점 하나가 하루입니다. 가로 위치는 모델이 낸 <b>나쁨 확률</b>, 색은 <b>실제</b>(주홍 나쁨, 파랑 보통)입니다. 점선(임계값)보다 오른쪽이면 경보가 울립니다.</p>
+    <ol class="how">
+      <li>임계값 슬라이더를 움직이며 네 칸의 수가 어떻게 바뀌는지 보세요.</li>
+      <li>모델을 바꿔 점들이 어떻게 놓이는지 비교해 보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig1" role="img" aria-label="20일의 나쁨 확률 띠와 임계값"></svg></div>
+      <div class="side" id="side1"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>예보(경보 울림/안 울림)와 실제(나쁨/보통)를 짝지으면 경우는 네 가지뿐입니다. 이 2×2 표를 <b>혼동행렬</b>이라 합니다.</p>
+      <p><b>적중</b>(TP)과 <b>조용히 맞힘</b>(TN)은 맞힌 날, <b>헛경보</b>(FP)와 <b>놓침</b>(FN)은 틀린 날입니다. 두 가지 틀림은 피해가 다릅니다. 놓침은 민감군이 대비하지 못하고, 헛경보는 불필요한 불편을 줍니다.</p>
+    </div>
+    <div class="check" id="chk1"></div>
+  </section>
+
+  <section class="step" id="s2" data-name="성적 매기기">
+    <h2><span class="no">Step 2</span>성적 매기기</h2>
+    <p class="lead">네 칸으로 여러 성적을 낼 수 있습니다. <b>무엇을 기준으로 나누느냐</b>만 다릅니다.</p>
+    <ol class="how">
+      <li>네 성적의 분수에서 분자와 분모가 네 칸 중 어디서 오는지 확인해 보세요.</li>
+      <li>[모두 '보통'으로 예보]를 눌러 정확도와 재현율을 비교해 보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig2" role="img" aria-label="정확도, 정밀도, 재현율, F1 막대"></svg></div>
+      <div class="side" id="side2"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <div class="tex" id="why2"></div>
+      <p>나쁨인 날이 적으면 "늘 보통"이라고만 말해도 정확도가 높게 나옵니다. 그래서 '나쁨을 얼마나 잡았나'(재현율)와 '경보를 얼마나 믿을 수 있나'(정밀도)를 따로 봅니다. F1은 둘을 함께 보는 점수(조화평균)입니다.</p>
+    </div>
+    <div class="check" id="chk2"></div>
+  </section>
+
+  <section class="step" id="s3" data-name="임계값 바꾸기">
+    <h2><span class="no">Step 3</span>임계값 바꾸기: 시소 관계</h2>
+    <p class="lead">임계값을 <b>낮추면</b> 경보가 자주 울려 나쁨을 많이 잡지만(재현율↑) 헛경보도 늘어납니다(정밀도↓). <b>높이면</b> 반대입니다.</p>
+    <ol class="how">
+      <li>슬라이더를 움직이며 두 그래프가 서로 반대로 움직이는 것을 보세요.</li>
+      <li>재현율이 100%를 유지하는 가장 높은 임계값을 찾아보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig3" role="img" aria-label="임계값에 따른 정밀도와 재현율 그래프"></svg></div>
+      <div class="side" id="side3"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <p>재현율의 분모(실제 나쁨인 날)는 임계값과 상관없이 정해져 있어, 경보를 많이 울릴수록 커지기만 합니다. 정밀도의 분모(경보가 울린 날)는 임계값을 낮출수록 보통인 날까지 들어와 정밀도가 떨어지기 쉽습니다.</p>
+    </div>
+    <div class="check" id="chk3"></div>
+  </section>
+
+  <section class="step" id="s4" data-name="ROC 곡선과 AUC">
+    <h2><span class="no">Step 4</span>ROC 곡선과 AUC</h2>
+    <p class="lead">임계값을 1에서 0까지 내리며 (헛경보율, 재현율) 점을 이으면 <b>ROC 곡선</b>이 됩니다. 곡선 아래 넓이 <b>AUC</b>가 클수록 나쁨과 보통을 잘 가르는 모델입니다.</p>
+    <ol class="how">
+      <li>[곡선 그리기]를 눌러 점이 찍히는 순서를 보세요.</li>
+      <li>[세 모델 겹쳐 보기]로 어느 곡선이 왼쪽 위에 가장 가까운지 비교해 보세요.</li>
+    </ol>
+    <div class="sim">
+      <div class="fig"><svg id="fig4" role="img" aria-label="ROC 곡선과 AUC"></svg></div>
+      <div class="side" id="side4"></div>
+    </div>
+    <div class="why">
+      <h3>왜 그럴까?</h3>
+      <div class="tex" id="why4"></div>
+      <p>모든 날을 완벽히 가르면 곡선이 왼쪽 위 모서리를 지나 AUC = 1, 동전 던지기 수준이면 대각선이라 AUC = 0.5입니다. AUC는 "나쁨인 날 하나와 보통인 날 하나를 뽑았을 때, 나쁨인 날의 확률이 더 높게 나올 확률"과 같습니다.</p>
+      <p>질문 나무는 잎이 3개라 확률이 3가지뿐이므로, 곡선의 계단이 3번만 꺾여 성깁니다.</p>
+    </div>
+    <div class="check" id="chk4"></div>
+  </section>
+
+  <section class="step" id="s5" data-name="상황 카드">
+    <h2><span class="no">Step 5</span>상황 카드: 나라면?</h2>
+    <p class="lead">좋은 모델과 임계값은 <b>상황에 따라</b> 다릅니다. 두 상황에서 무엇을 가장 중요하게 볼지 정하고, 모델과 임계값을 골라 보세요.</p>
+    <ol class="how">
+      <li>상황 카드를 골라 우선할 지표를 정하세요.</li>
+      <li>모델과 임계값을 고르고 근거를 한 줄로 적어 보세요.</li>
+    </ol>
+    <div class="sim wide"><div class="side" id="side5"></div></div>
+  </section>
+
+  <section class="step" id="wrap" data-name="활동 정리">
+    <h2><span class="no">정리</span>활동을 정리하는 확인 문제</h2>
+    <p class="lead">Step 1부터 지금까지 해 본 것을 되짚어 봅니다. 위 그림으로 돌아가 다시 해 보며 풀어도 좋습니다.</p>
+    <div class="review" id="review"></div>
+  </section>
+
+  <section class="step" id="hand" data-name="손계산">
+    <h2><span class="no">손계산</span>로지스틱 모델, 임계값 0.5</h2>
+    <p class="lead">아래 20일에서 확률이 0.5 이상이면 경보입니다. 네 칸을 세고 성적을 계산해 보세요. 분수로 적어도 됩니다.</p>
+    <div class="calc-wrap" id="calcData"></div>
+    <div class="calc-wrap" id="calcTable" style="margin-top:14px"></div>
+    <div class="eqs" id="calcEqs"></div>
+    <p class="done-msg" id="calcMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="step" id="more" data-name="스프레드시트와 결과 보내기">
+    <h2><span class="no">더 하기</span>스프레드시트와 결과 보내기</h2>
+    <details class="more"><summary>스프레드시트로 해 보기</summary><div id="sheet"></div></details>
+    <div style="margin-top:18px" id="result"></div>
+  </section>
+</main>
+
+<footer class="wrap page-foot">
+  <p>데이터 「우리 동네 공기 일지」는 수업용 가상 데이터입니다. · 교재: 6차시 「분류 모델 평가: 혼동행렬에서 ROC·AUC까지」</p>
+  <p><button type="button" class="pill" id="resetBtn">이 브라우저의 기록 지우기</button></p>
+  <nav id="nav" aria-label="차시 이동"></nav>
+</footer>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script type="module" src="activity.js"></script>
+</body>
+</html>
