@@ -34,6 +34,9 @@
 .hero-map a span { font-size: 13px; color: var(--area); font-weight: 700; }
 .hero-map a b { font-size: 15.5px; font-weight: 500; line-height: 1.4; }
 .hero-map a:hover { border-color: var(--area); }
+/* 단계가 6개면 3개씩 두 줄(5 + 1로 갈리지 않게), 좁은 화면은 2개씩 세 줄 */
+.hero-map:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 600px) { .hero-map:has(> :nth-child(6):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .boot { padding: 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); }
 
