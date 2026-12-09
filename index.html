@@ -230,12 +230,47 @@
     .btn-modal-send:active { transform: translateY(0); }
 
     /* ── CARDS ── */
+    .cards-slider { min-width: 0; }
+
     .cards {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 2 * 1.2rem) / 3);
       gap: 1.2rem;
       align-items: stretch;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 14px 4px 28px;
+      scroll-padding-inline: 4px;
+      scrollbar-width: none;
     }
+
+    .cards::-webkit-scrollbar { display: none; }
+
+    .cards .card { scroll-snap-align: start; }
+
+    .slider-nav {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: -0.4rem;
+    }
+
+    .slider-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--black);
+      background: #fff;
+      color: var(--black);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, opacity 0.2s;
+    }
+
+    .slider-btn:hover:not(:disabled) { background: var(--black); color: #fff; }
+    .slider-btn:disabled { opacity: 0.25; cursor: default; }
 
     .card {
       border-radius: 20px;
@@ -405,7 +440,7 @@
         padding: 2.5rem 1.5rem;
       }
       .hero { padding-right: 0; }
-      .cards { grid-template-columns: 1fr; }
+      .cards { grid-auto-columns: 80%; }
       nav { padding: 1rem 1.5rem; }
       .nav-links { display: none; }
       footer { padding: 1.5rem; }
@@ -433,7 +468,8 @@
     </section>
 
     <!-- CARDS -->
-    <section class="cards">
+    <div class="cards-slider">
+    <section class="cards" id="cards" aria-label="콘텐츠 목록">
 
       <!-- Card 1: 확률과 통계 -->
       <a class="card" href="probability/prob_stat.html">
@@ -587,6 +623,11 @@
       </a>
 
     </section>
+    <div class="slider-nav">
+      <button type="button" class="slider-btn" id="slidePrev" aria-label="이전 카드">←</button>
+      <button type="button" class="slider-btn" id="slideNext" aria-label="다음 카드">→</button>
+    </div>
+    </div>
   </main>
 
   <!-- FOOTER -->
@@ -625,6 +666,26 @@
   <div id="toast"></div>
 
   <script>
+    // 카드 슬라이더: 버튼 한 번에 카드 한 장씩 이동
+    (function () {
+      const track = document.getElementById('cards');
+      const prev = document.getElementById('slidePrev');
+      const next = document.getElementById('slideNext');
+      const step = () => {
+        const card = track.querySelector('.card');
+        return card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;
+      };
+      const update = () => {
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      };
+      prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+      next.addEventListener('click', () => track.scrollBy({ left: step() }));
+      track.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+    })();
+
     function openModal() {
       document.getElementById('modalOverlay').classList.add('open');
       document.getElementById('emailInput').focus();
