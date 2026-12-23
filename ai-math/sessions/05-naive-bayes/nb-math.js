@@ -50,7 +50,36 @@ export function independence(rows, cls, [k1, v1], [k2, v2]) {
   return { n, a, b, ab, joint: ab / n, product: (a / n) * (b / n) };
 }
 
-/** 손계산 카드: hand12, 서풍 · 비 없음 · 습도 높음 */
+/* ---------- Step 5 나만의 예보 저울: 훈련 full 36일 → 시험 eval 20일 ----------
+ * uses: { dir: 0|1|2, rain: …, humidLv: … } — 각 증거를 저울에 몇 번 올리는지(2 = 같은 증거 두 번).
+ * full 36일에는 빈도 0인 칸이 없어 보정 없이 계산한다(eval의 pBayes와 같은 모델). */
+export function scaleModel(train, uses) {
+  const by = [1, 0].map(c => train.filter(r => r.bad === c));
+  const prior = by.map(g => g.length / train.length);
+  const like = (k, v) => by.map(g => g.filter(r => r[k] === v).length / g.length);
+  return r => {
+    let s = prior.slice();
+    for (const k of KEYS) for (let i = 0; i < (uses[k] || 0); i++) { const l = like(k, r[k]); s = [s[0] * l[0], s[1] * l[1]]; }
+    const tot = s[0] + s[1];
+    return tot ? s[0] / tot : 0.5;
+  };
+}
+/** 확률 0.5 이상이면 나쁨으로 예보할 때 맞힌 날 수 */
+export const correctNB = (model, rows) => rows.filter(r => (model(r) >= 0.5 ? 1 : 0) === r.bad).length;
+
+/* ---------- 예보 게임: 12일 빈도표로 조건 카드 8장의 사후확률 예상하기 ---------- */
+export const CARDS = [
+  { dir: '서풍', rain: '없음', humidLv: '높음' }, { dir: '서풍', rain: '있음', humidLv: '낮음' },
+  { dir: '서풍', rain: '없음', humidLv: '낮음' }, { dir: '서풍', rain: '있음', humidLv: '높음' },
+  { dir: '동풍', rain: '없음', humidLv: '높음' }, { dir: '동풍', rain: '있음', humidLv: '낮음' },
+  { dir: '동풍', rain: '없음', humidLv: '낮음' }, { dir: '동풍', rain: '있음', humidLv: '높음' },
+];
+/** 카드 한 장의 답: 보정 없는 사후확률과 라플라스 보정한 사후확률 */
+export const cardAnswer = (rows, card) => ({ post: naiveBayes(rows, card).post, lap: naiveBayes(rows, card, { laplace: true }).post });
+/** 예상이 얼마나 가까웠나: 차이 0.05 이하 명중, 0.15 이하 근접 */
+export const guessGrade = d => (d <= 0.05 ? '명중' : d <= 0.15 ? '근접' : '멀다');
+
+/** 손계산 카드(옛 교재·검증용): hand12, 서풍 · 비 없음 · 습도 높음 */
 export const HAND_EVIDENCE = { dir: '서풍', rain: '없음', humidLv: '높음' };
 export function handCalc(rows) {
   const nb = naiveBayes(rows, HAND_EVIDENCE);
