@@ -209,8 +209,8 @@ const save5 = () => S.store.set('s5:myscale', st5);
 const usesName = u => KEYS.filter(k => u[k]).map(k => `${A[k].name}${u[k] > 1 ? '×2' : ''}`).join('·') || '없음';
 const EX = { dir: '서풍', rain: '없음', humidLv: '높음' };   // 확률이 어떻게 바뀌는지 보는 예시 날
 {
-  const W = 720, HH = 470, X0 = 50, X1 = 690, R = 7, STEP = 15, MAXROW = 10;
-  const BANDS = [{ y: 214, name: '학습한 36일' }, { y: 424, name: '새 20일' }];
+  const W = 720, HH = 500, X0 = 50, X1 = 690, R = 7, STEP = 15, MAXROW = 10;
+  const BANDS = [{ y: 214, name: '학습한 36일' }, { y: 444, name: '새 20일' }];
   const X = p => X0 + (X1 - X0) * p;
   let tested = null;   // 시험 중·뒤에 놓인 새 날 수 (저울을 바꾸면 지움)
   const side = $('side5');
@@ -244,13 +244,13 @@ const EX = { dir: '서풍', rain: '없음', humidLv: '높음' };   // 확률이 
   function draw() {
     const model = G.scaleModel(TRAIN, st5.uses);
     const s = S.canvas('fig5', W, HH);
-    svg('rect', { x: X(0.5), y: 30, width: X1 - X(0.5), height: HH - 66, fill: 'color-mix(in srgb, var(--accent) 7%, var(--bg))' }, s);
-    svg('line', { x1: X(0.5), x2: X(0.5), y1: 30, y2: HH - 36, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': '6 5' }, s);
+    svg('rect', { x: X(0.5), y: 30, width: X1 - X(0.5), height: HH - 70, fill: 'color-mix(in srgb, var(--accent) 7%, var(--bg))' }, s);
+    svg('line', { x1: X(0.5), x2: X(0.5), y1: 30, y2: HH - 40, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': '6 5' }, s);
     text(s, X(0.5) + 8, 22, '0.5 이상이면 나쁨으로 예보 →', { class: 't-accent t-b', 'font-size': 15 });
     BANDS.forEach(({ y, name }, i) => {
       svg('line', { x1: X0, x2: X1, y1: y, y2: y, stroke: 'var(--ink)', 'stroke-width': 2 }, s);
       [0, 0.25, 0.5, 0.75, 1].forEach(t => { svg('line', { x1: X(t), x2: X(t), y1: y, y2: y + 6, stroke: 'var(--ink)', 'stroke-width': 2 }, s); text(s, X(t), y + 24, String(t), { 'text-anchor': 'middle', class: 't-muted', 'font-size': 15 }); });
-      text(s, X0, y - 170, name, { class: 't-b', 'font-size': 17 });
+      text(s, X0, y - (i ? 160 : 170), name, { class: 't-b', 'font-size': 17 });
       if (i === 0) band(s, TRAIN, model, y, TRAIN.length);
       else if (tested != null) band(s, TEST, model, y, tested);
       else text(s, (X0 + X1) / 2, y - 70, '[새 20일로 시험하기]를 누르면 새 날이 놓입니다', { 'text-anchor': 'middle', class: 't-muted', 'font-size': 16 });
