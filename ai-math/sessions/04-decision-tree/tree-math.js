@@ -91,3 +91,44 @@ export function forest(rows, seed = 'forest', count = 3) {
 }
 /** 새 날짜에 대한 나무 하나의 예보 (잎 비율 ≥ 0.5 → 나쁨) */
 export const vote = (tree, day) => (treePredict(tree, day) >= 0.5 ? 1 : 0);
+
+/* ---------- Step 5 나만의 나무: 풍속 기준값 질문을 더한 일반 나무 ----------
+ * 질문 q = { key } (dir·rain·humidLv) 또는 { key: 'wind', t } ('풍속 ≤ t인가?'). '예'가 왼쪽.
+ * spec = { q, yes: spec, no: spec } (q가 없으면 잎). */
+export const askYes = (q, r) => (q.key === 'wind' ? r.wind <= q.t : r[q.key] === QUESTIONS[q.key].vals[0]);
+export const splitQ = (rows, q) => [rows.filter(r => askYes(q, r)), rows.filter(r => !askYes(q, r))];
+export function gainQ(rows, q, imp = entropy) {
+  const [a, b] = splitQ(rows, q), n = rows.length;
+  return impOf(rows, imp) - (a.length * impOf(a, imp) + b.length * impOf(b, imp)) / n;
+}
+/** 풍속 기준값 후보: 서로 다른 풍속의 이웃한 두 값의 가운데 */
+export function windCuts(rows) {
+  const ws = [...new Set(rows.map(r => r.wind))].sort((a, b) => a - b);
+  return ws.slice(1).map((w, i) => Math.round(((ws[i] + w) / 2) * 100) / 100);
+}
+export function grow(rows, spec = {}) {
+  const node = { rows, n: rows.length, bad: sum(rows.map(r => r.bad)) };
+  node.p = node.n ? node.bad / node.n : NaN;
+  if (spec.q) {
+    const [a, b] = splitQ(rows, spec.q);
+    Object.assign(node, { q: spec.q, gain: gainQ(rows, spec.q), yes: grow(a, spec.yes), no: grow(b, spec.no) });
+  }
+  return node;
+}
+/** 새 날 하나의 나쁨 확률(잎 비율) */
+export const predictQ = (node, r) => (node.q ? predictQ(askYes(node.q, r) ? node.yes : node.no, r) : node.p);
+/** 잎 비율 ≥ 0.5면 나쁨으로 예보해 맞힌 날 수 */
+export const correctQ = (node, rows) => rows.filter(r => (predictQ(node, r) >= 0.5 ? 1 : 0) === r.bad).length;
+export const leavesQ = node => (node.q ? [...leavesQ(node.yes), ...leavesQ(node.no)] : [node]);
+export const depthQ = node => (node.q ? 1 + Math.max(depthQ(node.yes), depthQ(node.no)) : 0);
+/** 정보 이득이 가장 큰 질문을 골라 키운 spec. 이득이 0이거나 한 가지 색만 남으면 멈춘다.
+ * 같은 이득이면 dir → rain → humidLv → 풍속(작은 기준값) 순. */
+export function autoGrowSpec(rows, depth = 2, keys = [...KEYS, 'wind']) {
+  if (!depth || impOf(rows) === 0) return {};
+  const cands = [...KEYS.filter(k => keys.includes(k)).map(key => ({ key })), ...(keys.includes('wind') ? windCuts(rows).map(t => ({ key: 'wind', t })) : [])];
+  let best = null;
+  for (const q of cands) { const g = gainQ(rows, q); if (!best || g > best.g + 1e-12) best = { q, g }; }
+  if (!best || best.g <= 1e-12) return {};
+  const [a, b] = splitQ(rows, best.q);
+  return { q: best.q, yes: autoGrowSpec(a, depth - 1, keys), no: autoGrowSpec(b, depth - 1, keys) };
+}
