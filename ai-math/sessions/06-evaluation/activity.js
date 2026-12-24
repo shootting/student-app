@@ -1,12 +1,13 @@
 /* 6차시 「예보 성적표」 — 단계 카드 페이지(assets/steps.js).
- * Step 1 혼동행렬 → 2 성적(정확도·정밀도·재현율·F1) → 3 임계값 시소 → 4 ROC·AUC(세 모델) → 5 상황 카드 → 정리 확인 문제 → 손계산.
+ * Step 1 혼동행렬 → 2 성적(정확도·정밀도·재현율·F1) → 3 임계값 시소 → 4 ROC·AUC(세 모델) → 5 상황 카드
+ * → 6 세 모델 합치기(확률 평균, AUC 0.980) → 쌍 맞히기(AUC = 바르게 줄 세운 쌍 비율) → 정리 확인 문제. 손계산 카드는 없다(2026-12-24).
  * 계산은 eval-math.js, 데이터는 data/air-log.json의 eval(20일, 세 모델의 나쁨 확률). 경보 규칙: p ≥ t. */
 import { loadData } from '../../assets/data.js';
 import { SheetPanel } from '../../assets/common.js';
 import * as S from '../../assets/steps.js';
 import * as G from './eval-math.js';
 
-const { f, f2, h, btn, svg, text, tex, $, frac } = S;
+const { f, f2, h, btn, svg, text, tex, $ } = S;
 let data;
 try { data = await loadData('../../data/air-log.json'); }
 catch (e) { $('boot').textContent = `데이터(data/air-log.json)를 읽지 못했습니다: ${e.message}`; throw e; }
@@ -216,31 +217,161 @@ const cards = S.store.get('s6:cards', {});
   function save0() { S.store.set('s6:cards', cards); }
 }
 
-/* ---------- 손계산 ---------- */
-const HC = G.handCalc(EV);
-const calc = S.CalcFields('s6:hand', { onChange: () => calcAfter() });
+/* ---------- Step 6: 세 모델 합치기 ---------- */
+const st6 = S.store.get('s6:mix', { keys: ['pLogistic', 'pTree', 'pBayes'], view: 'strip', day: 0 });
+const save6 = () => S.store.set('s6:mix', st6);
+const MIXNAME = '합친 모델';
 {
-  const half = [EV.slice(0, 10), EV.slice(10)];
-  $('calcData').append(...half.map(rs => h('table', { class: 'calc', style: 'margin-bottom:8px' },
-    h('tr', {}, h('th', {}, '날'), ...rs.map(r => h('td', {}, String(r.day)))),
-    h('tr', {}, h('th', {}, '확률'), ...rs.map(r => h('td', { style: r.pLogistic >= 0.5 ? 'font-weight:700;color:var(--accent)' : '' }, f2(r.pLogistic)))),
-    h('tr', {}, h('th', {}, '실제'), ...rs.map(r => h('td', {}, r.bad ? '나쁨' : '보통'))))));
-  $('calcTable').append(h('table', { class: 'calc' },
-    h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, '경보 울림 (p ≥ 0.5)'), h('th', {}, '안 울림'))),
-    h('tbody', {},
-      h('tr', {}, h('th', {}, '실제 나쁨'), h('td', {}, '적중 TP ', calc.field('TP', HC.TP, '적중 TP')), h('td', {}, '놓침 FN ', calc.field('FN', HC.FN, '놓침 FN'))),
-      h('tr', {}, h('th', {}, '실제 보통'), h('td', {}, '헛경보 FP ', calc.field('FP', HC.FP, '헛경보 FP')), h('td', {}, '조용히 맞힘 TN ', calc.field('TN', HC.TN, '조용히 맞힘 TN'))))));
-  $('calcEqs').append(
-    h('label', {}, '정확도 = (TP + TN) / 20 =', calc.field('acc', HC.accuracy, '정확도')),
-    h('label', {}, '정밀도 = TP / (TP + FP) =', calc.field('prec', HC.precision, '정밀도')),
-    h('label', {}, '재현율 = TP / (TP + FN) =', calc.field('rec', HC.recall, '재현율')),
-    h('label', {}, 'F1 = 2 × 정밀도 × 재현율 / (정밀도 + 재현율) =', calc.field('f1', HC.f1, 'F1', 0.003)));
+  const W = 720, HH = 470, L = 170, R = 690, X = p => L + p * (R - L);
+  const side = $('side6');
+  side.append(h('p', { class: 'small muted' }, '합칠 모델 (확률을 평균)'));
+  const tg = h('div', { class: 'btns', role: 'group', 'aria-label': '합칠 모델' });
+  const tbs = MODELS.map(m => btn(m.name, () => {
+    const on = st6.keys.includes(m.key);
+    st6.keys = on ? st6.keys.filter(k => k !== m.key) : MODELS.map(x => x.key).filter(k => k === m.key || st6.keys.includes(k));
+    save6(); draw();
+  }, { 'aria-pressed': 'false' }));
+  tg.append(...tbs); side.append(tg);
+  side.append(h('p', { class: 'small muted' }, '보기'));
+  S.choice(side, [{ t: '띠로 보기', v: 'strip' }, { t: 'ROC로 보기', v: 'roc' }], { value: st6.view, label: '보기', onPick: v => { st6.view = v; save6(); draw(); } });
+  side.append(h('p', { class: 'small muted' }, '살펴볼 날'));
+  S.choice(side, [{ t: '없음', v: 0 }, { t: '3일', v: 3 }, { t: '14일', v: 14 }, { t: '11일', v: 11 }], { value: st6.day, label: '살펴볼 날', onPick: v => { st6.day = v; save6(); draw(); } });
+  const nums = S.numbers(side, [`AUC ${MIXNAME}`, '가장 좋은 하나', '바르게 줄 세운 쌍']);
+  const info = h('div', { class: 'info' }); side.append(info);
+
+  function strip(s, y, key, rows, label, sub, bold) {
+    svg('line', { x1: L, x2: R, y1: y, y2: y, stroke: bold ? 'var(--ink)' : 'var(--muted)', 'stroke-width': bold ? 2.5 : 1.5 }, s);
+    text(s, 12, y - 22, label, { class: 't-b', 'font-size': bold ? 18 : 16 });
+    text(s, 12, y - 2, sub, { class: 't-muted', 'font-size': 14 });
+    const placed = [], at = {};
+    [...rows].sort((a, b) => a[key] - b[key] || b.bad - a.bad).forEach(r => {
+      // 가까운 점은 5개까지 위로 쌓고, 더 많으면 좌우로 줄을 늘린다
+      const x0 = X(r[key]); let k = 0; while (placed.some(q => Math.abs(q.x0 - x0) < 15 && q.k === k)) k++;
+      placed.push({ x0, k });
+      const col = Math.floor(k / 5), x = x0 + (col % 2 ? 1 : -1) * Math.ceil(col / 2) * 14, cy = y - 9 - (k % 5) * 15; at[r.day] = [x, cy];
+      svg('circle', { cx: x, cy, r: 7, fill: badCol(r.bad), opacity: st6.day && st6.day !== r.day ? 0.35 : 1 }, s);
+    });
+    return at;
+  }
+  function draw() {
+    tbs.forEach((b, i) => b.setAttribute('aria-pressed', String(st6.keys.includes(MODELS[i].key))));
+    const rows = G.mixRows(EV, st6.keys), s = S.canvas('fig6', W, HH);
+    const mixAuc = G.aucOf(rows, G.MIX), best = Math.max(...MODELS.map(m => G.aucOf(EV, m.key)));
+    if (st6.view === 'strip') {
+      const ys = [100, 200, 300, 420], spots = [];
+      MODELS.forEach((m, i) => spots.push(strip(s, ys[i], m.key, EV, m.name, `AUC ${f(G.aucOf(EV, m.key), 3)}${st6.keys.includes(m.key) ? '' : ' · 빠짐'}`, false)));
+      svg('rect', { x: 4, y: ys[3] - 92, width: W - 8, height: 110, rx: 10, fill: 'none', stroke: 'var(--area)', 'stroke-width': 2 }, s);
+      spots.push(strip(s, ys[3], G.MIX, rows, MIXNAME, st6.keys.length ? `AUC ${f(mixAuc, 3)}` : '모델을 고르세요', true));
+      [0, 0.5, 1].forEach(v => text(s, X(v), ys[3] + 22, String(v), { 'text-anchor': 'middle', class: 't-muted', 'font-size': 14 }));
+      text(s, R, HH - 6, '가로: 나쁨 확률 · 주홍 = 실제 나쁨 · 파랑 = 실제 보통', { 'text-anchor': 'end', class: 't-muted', 'font-size': 14 });
+      if (st6.day) {
+        const pts = spots.map(a => a[st6.day]);
+        svg('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, s);
+        pts.forEach(([x, y]) => svg('circle', { cx: x, cy: y, r: 11, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.5 }, s));
+        const [x, y] = pts[0]; text(s, Math.min(Math.max(x, L + 30), R - 30), y - 18, `${st6.day}일`, { 'text-anchor': 'middle', class: 't-b halo', 'font-size': 16 });
+      }
+    } else {
+      const BOX = { l: 80, r: 660, t: 30, b: 400 };
+      const P = S.plane(s, BOX, { x0: 0, x1: 1, y0: 0, y1: 1 });
+      P.axes({ xt: [0, 0.5, 1], yt: [0, 0.5, 1], xl: '헛경보율 FPR', yl: '재현율 TPR' }); s.append(P.g);
+      svg('line', { x1: P.X(0), y1: P.Y(0), x2: P.X(1), y2: P.Y(1), stroke: 'var(--line)', 'stroke-width': 2, 'stroke-dasharray': '6 6' }, s);
+      const line = (pts, col, w, dash) => svg('polyline', { points: pts.map(p => `${P.X(p.fpr)},${P.Y(p.tpr)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': dash || '' }, s);
+      MODELS.forEach((m, i) => { line(G.rocOf(EV, m.key), MCOL[m.key], 2.5, '6 4'); text(s, BOX.r - 6, BOX.b - 70 + i * 22, `${m.name} ${f(G.aucOf(EV, m.key), 3)}`, { 'text-anchor': 'end', class: 'halo', 'font-size': 15, style: `fill:${MCOL[m.key]}` }); });
+      if (st6.keys.length) { line(G.rocOf(rows, G.MIX), 'var(--accent)', 4.5); text(s, BOX.r - 6, BOX.b - 92, `${MIXNAME} ${f(mixAuc, 3)}`, { 'text-anchor': 'end', class: 't-accent t-b halo', 'font-size': 17 }); }
+    }
+    nums.set(`AUC ${MIXNAME}`, st6.keys.length ? f(mixAuc, 3) : '–');
+    nums.set('가장 좋은 하나', f(best, 3));
+    nums.set('바르게 줄 세운 쌍', st6.keys.length ? `${G.pairScore(rows, G.MIX)} / ${nBad * (EV.length - nBad)}` : '–');
+    const d = EV.find(r => r.day === st6.day);
+    info.innerHTML = d ? `<b>${d.day}일</b> (실제 ${d.bad ? '나쁨' : '보통'}) · 풍속 ${f(d.wind, 1)} m/s, ${d.dir}, 비 ${d.rain}, 습도 ${d.humidLv}<br>로지스틱 ${f2(d.pLogistic)} · 질문 나무 ${f2(d.pTree)} · 증거 저울 ${f2(d.pBayes)} → 평균 ${st6.keys.length ? f(rows.find(r => r.day === d.day)[G.MIX], 3) : '–'}`
+      : `합친 모델: ${st6.keys.map(k => NAME[k]).join(' + ') || '없음'}`;
+    if (st6.keys.length === 3) S.markDone('s6');
+  }
+  draw();
+  tex($('why6'), 'p_{\\text{합침}} = \\frac{p_{\\text{로지스틱}} + p_{\\text{질문 나무}} + p_{\\text{증거 저울}}}{3}');
+  S.Check($('chk6'), { id: 6, step: 's6', q: '로지스틱과 증거 저울을 합치면 AUC가 0.965로 오르지만, 질문 나무와 증거 저울을 합치면 0.813 그대로입니다. 그 까닭으로 알맞은 것은?', choices: [
+    { t: '질문 나무와 증거 저울은 같은 정보(바람 방향·비·습도)를 써서 같은 날에 틀리기 때문이다.', ok: true, fb: '맞습니다. 합쳐서 나아지려면 모델들이 서로 다른 날에 틀려야 합니다. 풍속을 쓰는 로지스틱이 그 역할을 합니다.' },
+    { t: '모델을 셋 모두 합쳐야만 효과가 있기 때문이다.', fb: '로지스틱과 증거 저울 둘만 합쳐도 0.859 → 0.965로 오릅니다.' },
+    { t: '증거 저울의 AUC가 세 모델 중 가장 작기 때문이다.', fb: 'AUC가 가장 작은 것은 질문 나무(0.758)입니다. 두 모델이 무엇을 보고 예측하는지 생각해 보세요.' },
+  ] });
 }
-function calcAfter() {
-  if (calc.allOk()) { $('calcMsg').textContent = `모두 맞았습니다! F1은 2TP / (2TP + FP + FN) = ${frac(2 * HC.TP, 2 * HC.TP + HC.FP + HC.FN)}로도 구할 수 있습니다.`; S.markDone('hand'); }
-  else $('calcMsg').textContent = '';
+
+/* ---------- 쌍 맞히기: AUC = 바르게 줄 세운 쌍의 비율 ---------- */
+const BADS = EV.filter(r => r.bad), OKS = EV.filter(r => !r.bad), NP = BADS.length * OKS.length;
+const ORDER = G.pairOrder(NP);
+const stP = S.store.get('s6:pairs', { m: 'pLogistic', i: 0, mine: {}, all: false });
+const saveP = () => S.store.set('s6:pairs', stP);
+{
+  const W = 720, HH = 440, GX = 384, GY = 92, C = 28;
+  const side = $('sideP');
+  S.choice(side, [...MODELS.map(m => ({ t: m.name, v: m.key })), { t: MIXNAME, v: G.MIX }], { value: stP.m, label: '모델 고르기', onPick: v => { stP.m = v; saveP(); draw(); } });
+  const pickA = btn('A가 나쁨', () => guess(true), { class: 'main' }), pickB = btn('B가 나쁨', () => guess(false), { class: 'main' });
+  const nextB = btn('다음 쌍 →', () => { stP.i = (stP.i + 1) % NP; saveP(); draw(); });
+  const allB = btn('99쌍 모두 세기', () => countAll());
+  const resetB = btn('처음부터', () => { stP.i = 0; stP.mine = {}; stP.all = false; saveP(); draw(); });
+  side.append(h('div', { class: 'btns' }, pickA, pickB), h('div', { class: 'btns' }, nextB, allB, resetB));
+  const msg = h('div', { class: 'info', 'aria-live': 'polite' });
+  const nums = S.numbers(side, ['내가 맞힌 쌍', '모델이 맞힌 쌍', 'AUC']);
+  side.append(msg);
+  let filling = -1;   // 모두 세기 애니메이션 중 채운 칸 수
+  const rowsOf = key => (key === G.MIX ? G.mixRows(EV, MODELS.map(m => m.key)) : EV);
+  const pairNow = () => { const o = ORDER[stP.i], b = BADS[Math.floor(o.k / OKS.length)], n = OKS[o.k % OKS.length]; return { o, b, n, A: o.badIsA ? b : n, B: o.badIsA ? n : b }; };
+  function guess(aIsBad) { const { o } = pairNow(); if (stP.mine[o.k] != null) return; stP.mine[o.k] = aIsBad === o.badIsA ? 1 : 0; saveP(); draw(); if (Object.keys(stP.mine).length >= 5) S.markDone('pairs'); }
+  async function countAll() {
+    stP.all = false;
+    await S.tween(1500, k => { const n = Math.round(k * NP); if (n !== filling) { filling = n; draw(); } });
+    filling = -1; stP.all = true; saveP(); draw(); S.markDone('pairs');
+  }
+  function card(s, y, r, tag, shown, p) {
+    svg('rect', { x: 16, y, width: 330, height: 150, rx: 12, fill: 'var(--panel)', stroke: shown ? badCol(r.bad) : 'var(--line)', 'stroke-width': shown ? 3 : 1.5 }, s);
+    text(s, 32, y + 32, `카드 ${tag}`, { class: 't-b', 'font-size': 18 });
+    text(s, 330, y + 32, `${r.day}일`, { 'text-anchor': 'end', class: 't-muted', 'font-size': 15 });
+    text(s, 32, y + 66, `풍속 ${f(r.wind, 1)} m/s · ${r.dir}`, { 'font-size': 17 });
+    text(s, 32, y + 94, `비 ${r.rain} · 습도 ${r.humidLv}`, { 'font-size': 17 });
+    if (shown) {
+      text(s, 32, y + 130, `실제 ${r.bad ? '나쁨' : '보통'}`, { class: `t-b ${r.bad ? 't-accent' : 't-blue'}`, 'font-size': 17 });
+      text(s, 330, y + 130, `모델 확률 ${f(p, 2)}`, { 'text-anchor': 'end', class: 't-b', 'font-size': 17 });
+    }
+  }
+  function draw() {
+    const rows = rowsOf(stP.m), key = stP.m, PS = G.pairs(rows, key), { o, A, B } = pairNow();
+    const pOf = r => rows.find(x => x.day === r.day)[key];
+    const done = stP.mine[o.k] != null, s = S.canvas('figP', W, HH);
+    text(s, 16, 30, `쌍 ${stP.i + 1}: 어느 날이 나쁨일까?`, { class: 't-b', 'font-size': 18 });
+    card(s, 50, A, 'A', done, pOf(A)); card(s, 220, B, 'B', done, pOf(B));
+    // 격자: 행 = 나쁨인 날, 열 = 보통인 날
+    text(s, GX, GY - 50, `나쁨 ${BADS.length}일 × 보통 ${OKS.length}일 = ${NP}쌍`, { class: 't-b', 'font-size': 16 });
+    OKS.forEach((n, j) => text(s, GX + j * C + C / 2, GY - 10, String(n.day), { 'text-anchor': 'middle', class: 't-blue', 'font-size': 13 }));
+    BADS.forEach((b, i) => text(s, GX - 8, GY + i * C + C / 2 + 5, String(b.day), { 'text-anchor': 'end', class: 't-accent', 'font-size': 13 }));
+    const playedSet = new Set(Object.keys(stP.mine).map(Number));
+    let sum = 0, cnt = 0;
+    PS.forEach((q, k) => {
+      const show = stP.all || (filling >= 0 && k < filling) || playedSet.has(k);
+      const x = GX + q.j * C, y = GY + q.i * C;
+      svg('rect', { x: x + 1, y: y + 1, width: C - 2, height: C - 2, rx: 4, fill: !show ? 'var(--panel)' : q.s === 1 ? 'var(--area)' : q.s === 0.5 ? 'color-mix(in srgb, var(--area) 40%, var(--bg))' : 'var(--bg)', stroke: show && q.s === 0 ? 'var(--accent)' : 'var(--line)', 'stroke-width': show && q.s === 0 ? 2 : 1 }, s);
+      if (show) { sum += q.s; cnt++; }
+    });
+    const ci = Math.floor(o.k / OKS.length), cj = o.k % OKS.length;
+    svg('rect', { x: GX + cj * C - 1, y: GY + ci * C - 1, width: C + 2, height: C + 2, rx: 5, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 3 }, s);
+    const ly = GY + BADS.length * C + 26;
+    svg('rect', { x: GX, y: ly - 13, width: 16, height: 16, rx: 3, fill: 'var(--area)' }, s); text(s, GX + 22, ly, '바르게', { 'font-size': 14 });
+    svg('rect', { x: GX + 84, y: ly - 13, width: 16, height: 16, rx: 3, fill: 'color-mix(in srgb, var(--area) 40%, var(--bg))' }, s); text(s, GX + 106, ly, '같음(½)', { 'font-size': 14 });
+    svg('rect', { x: GX + 180, y: ly - 13, width: 16, height: 16, rx: 3, fill: 'var(--bg)', stroke: 'var(--accent)', 'stroke-width': 2 }, s); text(s, GX + 202, ly, '거꾸로', { 'font-size': 14 });
+    const total = G.pairScore(rows, key), aucV = G.aucOf(rows, key);
+    if (stP.all) text(s, GX, ly + 34, `${total} ÷ ${NP} = ${f(total / NP, 3)} = AUC`, { class: 't-b t-accent', 'font-size': 18 });
+    const mine = Object.values(stP.mine), mp = PS.filter((q, k) => stP.mine[k] != null);
+    nums.set('내가 맞힌 쌍', mine.length ? `${mine.reduce((a, b) => a + b, 0)} / ${mine.length}` : '–');
+    nums.set('모델이 맞힌 쌍', stP.all ? `${total} / ${NP}` : mp.length ? `${mp.reduce((a, q) => a + q.s, 0)} / ${mp.length}` : '–');
+    nums.set('AUC', stP.all ? f(aucV, 3) : '?');
+    if (done) {
+      const q = PS[o.k], pa = pOf(A), pb = pOf(B);
+      msg.innerHTML = `나: <b>${stP.mine[o.k] ? '맞힘' : '틀림'}</b> · 모델(${key === G.MIX ? MIXNAME : NAME[key]}): A ${f2(pa)} ${pa > pb ? '>' : pa < pb ? '<' : '='} B ${f2(pb)} → <b>${q.s === 1 ? '바르게 줄 세움' : q.s === 0.5 ? '같은 확률(반 쌍)' : '거꾸로'}</b>`;
+    } else msg.textContent = stP.all ? `모델이 바르게 줄 세운 쌍의 비율이 Step 4의 AUC와 같습니다.` : '두 카드를 보고 어느 날이 나쁨인지 골라 보세요.';
+    pickA.disabled = pickB.disabled = done;
+  }
+  draw();
+  tex($('whyP'), '\\text{AUC} = \\frac{(\\text{바르게 줄 세운 쌍}) + \\tfrac{1}{2}(\\text{확률이 같은 쌍})}{(\\text{나쁨인 날 수}) \\times (\\text{보통인 날 수})} = \\frac{82 + \\tfrac{1}{2} \\times 6}{9 \\times 11} = \\frac{85}{99} \\approx 0.859 \\;(\\text{로지스틱})');
 }
-calcAfter();
 
 /* ---------- 정리 확인 문제 · 스프레드시트 · 결과 ---------- */
 S.initPage({
@@ -254,6 +385,7 @@ S.initPage({
       { t: '정밀도 — 경보가 울렸을 때 틀리지 않는 것이 가장 중요하다.', fb: '정밀도는 "헛경보가 잦다는 민원" 상황에서 더 중요합니다.' },
       { t: '정확도 — 전체에서 맞힌 비율이 가장 중요하다.', fb: '정확도는 모두 \'보통\'으로 예보해도 0.55가 나옵니다. 놓친 나쁨을 따로 봐야 합니다.' },
     ] },
+    { q: '세 모델의 확률을 평균한 모델은 나쁨 9일 × 보통 11일 = 99쌍 가운데 몇 쌍을 바르게 줄 세울까요? (확률이 같은 쌍은 0.5쌍)', answer: 97, unit: '쌍', fb: '맞습니다. 96쌍 + 같은 쌍 2개 × 0.5 = 97쌍, AUC = 97/99 ≈ 0.980입니다. 가장 좋은 로지스틱(85쌍)보다 12쌍 많습니다.', hint: '쌍 맞히기에서 [합친 모델]을 고르고 [99쌍 모두 세기]를 눌러 보세요.' },
   ],
 });
 SheetPanel($('sheet'), {
@@ -262,4 +394,4 @@ SheetPanel($('sheet'), {
   rows: () => EV,
   formulas: ['H1 = 임계값 t (0.5)', 'TP: =COUNTIFS(C2:C21,">="&$H$1,B2:B21,1)', 'FP: =COUNTIFS(C2:C21,">="&$H$1,B2:B21,0)', 'FN: =COUNTIFS(C2:C21,"<"&$H$1,B2:B21,1)', 'TN: =COUNTIFS(C2:C21,"<"&$H$1,B2:B21,0)', '정밀도: =TP/(TP+FP)   재현율: =TP/(TP+FN)'],
 });
-S.ResultCode($('result'), { prefix: 'AIM6', payload: () => ({ review: S.reviewReport(), cards, hand: calc.report() }) });
+S.ResultCode($('result'), { prefix: 'AIM6', payload: () => ({ review: S.reviewReport(), cards, mix: st6.keys, pairs: { mine: stP.mine, all: stP.all } }) });

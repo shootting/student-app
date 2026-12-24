@@ -92,7 +92,7 @@ export function forest(rows, seed = 'forest', count = 3) {
 /** 새 날짜에 대한 나무 하나의 예보 (잎 비율 ≥ 0.5 → 나쁨) */
 export const vote = (tree, day) => (treePredict(tree, day) >= 0.5 ? 1 : 0);
 
-/* ---------- Step 5 나만의 나무: 풍속 기준값 질문을 더한 일반 나무 ----------
+/* ---------- 풍속 기준값 질문을 더한 일반 나무 (화면에서는 안 씀, verify.mjs가 eval의 pTree 검사에 씀) ----------
  * 질문 q = { key } (dir·rain·humidLv) 또는 { key: 'wind', t } ('풍속 ≤ t인가?'). '예'가 왼쪽.
  * spec = { q, yes: spec, no: spec } (q가 없으면 잎). */
 export const askYes = (q, r) => (q.key === 'wind' ? r.wind <= q.t : r[q.key] === QUESTIONS[q.key].vals[0]);

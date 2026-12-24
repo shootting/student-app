@@ -1,6 +1,6 @@
 /* 4차시 「질문 나무 키우기」 — 단계 카드 페이지(assets/steps.js).
- * Step 1 카드 나누기 → 2 불순도(엔트로피·지니) → 3 정보 이득 → 4 나무 키우기(깊이 2) → 5 나만의 나무(풍속 질문, 새 날로 시험) → 정리 확인 문제.
- * 계산은 tree-math.js, 데이터는 data/air-log.json의 hand12(Step 1~4), full 36일·eval 20일(Step 5). */
+ * Step 1 카드 나누기 → 2 불순도(엔트로피·지니) → 3 정보 이득 → 4 나무 키우기(깊이 2) → 정리 확인 문제.
+ * 계산은 tree-math.js, 데이터는 data/air-log.json의 hand12. */
 import { loadData } from '../../assets/data.js';
 import { SheetPanel } from '../../assets/common.js';
 import * as S from '../../assets/steps.js';
@@ -219,151 +219,6 @@ let tree;
   ] });
 }
 
-/* ---------- Step 5: 나만의 나무 만들기 (훈련 full 36일 → 시험 eval 20일) ---------- */
-const TRAIN = data.full, TEST = data.eval, MAX_DEPTH = 5, MAX_LEAVES = 8;
-const st5 = S.store.get('s4:mytree', { spec: {}, sel: '', t: 4, log: [] });
-const save5 = () => S.store.set('s4:mytree', st5);
-let my;
-{
-  const W = 720, HH = 500, NH = 62;
-  const side = $('side5');
-  const qName = q => (q.key === 'wind' ? `풍속 ≤ ${f(q.t, 2)}?` : Q[q.key].ask);
-  const specAt = path => [...path].reduce((s, c) => (s[c === 'y' ? 'yes' : 'no'] ??= {}), st5.spec);
-  const nodeAt = path => [...path].reduce((n, c) => n?.[c === 'y' ? 'yes' : 'no'], my);
-  let tested = null;   // 시험을 누른 뒤의 결과(나무를 바꾸면 지움)
-  const changed = () => { tested = null; save5(); draw(); };
-
-  // 조작: 선택한 무더기 · 질문 버튼 · 풍속 기준값 · 이득 곡선 · 되돌리기
-  const selInfo = h('div', { class: 'info' });
-  const qBox = h('div', { class: 'btns', role: 'group', 'aria-label': '선택한 무더기에 붙일 질문' });
-  const tSl = S.slider(side, { label: '풍속 기준값 t', min: 0.25, max: 7.45, step: 0.05, value: st5.t, show: v => `${f(v, 2)} m/s`, onInput: v => {
-    st5.t = v; const sp = specAt(st5.sel);
-    if (sp.q?.key === 'wind') { sp.q = { key: 'wind', t: v }; sp.yes = {}; sp.no = {}; changed(); } else { save5(); draw(); }
-  } });
-  const curve = h('div', { style: 'border:1px solid var(--line);border-radius:12px' }), curveSvg = svg('svg', { role: 'img', 'aria-label': '풍속 기준값에 따른 정보 이득', style: 'display:block;width:100%;height:auto' });
-  curve.append(curveSvg);
-  const undo = btn('이 무더기를 잎으로 되돌리기', () => { const sp = specAt(st5.sel); delete sp.q; delete sp.yes; delete sp.no; changed(); });
-  const presets = h('div', { class: 'btns' },
-    btn('처음부터', () => { st5.spec = {}; st5.sel = ''; changed(); }),
-    btn('바람·비·습도만 (깊이 2)', () => { st5.spec = G.autoGrowSpec(TRAIN, 2, KEYS); st5.sel = ''; changed(); }),
-    btn('정보 이득으로 자동 (깊이 2)', () => { st5.spec = G.autoGrowSpec(TRAIN, 2); st5.sel = ''; changed(); }),
-    btn('끝까지 자동', () => { st5.spec = G.autoGrowSpec(TRAIN, 99); st5.sel = ''; changed(); }));
-  const score = S.numbers(h('div'), ['훈련 36일 맞힘', '새 20일 맞힘', '잎 · 깊이']);
-  const testBtn = btn('새 20일로 시험하기', () => runTest(), { class: 'main' });
-  const logBox = h('div', { class: 'table-wrap' });
-  side.prepend(score.box, h('div', { class: 'btns' }, testBtn, ...presets.children), selInfo, qBox);
-  side.append(curve, undo, logBox);
-
-  function drawCurve(rows) {
-    const s = curveSvg; s.replaceChildren(); S.setA(s, { viewBox: '0 0 340 120' });
-    const P = S.plane(s, { l: 40, r: 326, t: 20, b: 92 }, { x0: 0, x1: 8, y0: 0, y1: 1 });
-    P.axes({ xt: [0, 2, 4, 6, 8], yt: [0, 0.5, 1], xl: 't', yl: '', xf: v => String(v), yf: v => f(v, 1).replace(/\.0$/, '') });
-    s.append(P.g);
-    const g = t => G.gainQ(rows, { key: 'wind', t });
-    svg('path', { d: S.curveD(g, P.X, P.Y, 0.1, 7.9, 400), fill: 'none', stroke: 'var(--area)', 'stroke-width': 3 }, s);
-    const v = g(st5.t);
-    svg('circle', { cx: P.X(st5.t), cy: P.Y(v), r: 6, fill: 'var(--accent)' }, s);
-    text(s, Math.min(P.X(st5.t) + 8, 270), Math.max(P.Y(v) - 8, 30), `이득 ${f3(v)}`, { class: 't-accent t-b halo', 'font-size': 15 });
-    text(s, 40, 14, '풍속 ≤ t의 정보 이득', { class: 't-muted', 'font-size': 13 });
-  }
-
-  function controls() {
-    const nd = nodeAt(st5.sel), sp = specAt(st5.sel), path = st5.sel;
-    const where = path ? [...path].map((c, i) => `${qName(nodeAt(path.slice(0, i)).q)} ${c === 'y' ? '예' : '아니요'}`).join(' → ') : '전체';
-    selInfo.innerHTML = `고른 무더기: <b>${where}</b><br>${nd.n}일 · 나쁨 ${nd.bad} · 보통 ${nd.n - nd.bad}${nd.q ? ` · 지금 질문: ${qName(nd.q)}` : ''}`;
-    const leafCount = G.leavesQ(my).length, full = !nd.q && leafCount >= MAX_LEAVES, deep = path.length >= MAX_DEPTH;
-    const cands = [...KEYS.map(key => ({ key })), { key: 'wind', t: st5.t }];
-    qBox.replaceChildren(...cands.map(q => {
-      const [a, b] = G.splitQ(nd.rows, q), on = nd.q && nd.q.key === q.key && (q.key !== 'wind' || nd.q.t === q.t);
-      const b1 = btn(`${qName(q)} (${f3(G.gainQ(nd.rows, q))})`, () => {
-        if (q.key === 'wind') st5.t = q.t;
-        sp.q = q; sp.yes = {}; sp.no = {}; changed();
-      }, { 'aria-pressed': String(!!on) });
-      b1.disabled = !a.length || !b.length || full || deep;
-      if (!a.length || !b.length) b1.title = '한쪽 무더기가 비어 나눌 수 없습니다';
-      return b1;
-    }));
-    if (full) qBox.append(h('p', { class: 'small muted' }, `잎은 ${MAX_LEAVES}개까지 만들 수 있습니다.`));
-    else if (deep) qBox.append(h('p', { class: 'small muted' }, `깊이는 ${MAX_DEPTH}까지입니다.`));
-    else if (nd.bad === 0 || nd.bad === nd.n) qBox.append(h('p', { class: 'small muted' }, '한 가지 색만 남은 무더기라 더 나눌 필요가 없습니다.'));
-    undo.disabled = !nd.q;
-    drawCurve(nd.rows);
-  }
-
-  // 나무 그림: 잎을 왼쪽부터 늘어놓고, 질문 상자는 두 자식의 가운데에 둔다
-  function layout(nd, d, acc) {
-    nd.d = d;
-    if (!nd.q) { nd.x = acc.i++; nd.span = 1; return nd.x; }
-    nd.x = (layout(nd.yes, d + 1, acc) + layout(nd.no, d + 1, acc)) / 2; nd.span = nd.yes.span + nd.no.span; return nd.x;
-  }
-  function draw() {
-    my = G.grow(TRAIN, st5.spec);
-    if (!nodeAt(st5.sel)) st5.sel = '';
-    const L = G.leavesQ(my).length, D = G.depthQ(my);
-    layout(my, 0, { i: 0 });
-    const colW = W / L, rowH = D ? Math.min(140, (HH - 16 - NH - (tested ? 22 : 0)) / D) : 0;
-    const X = nd => (nd.x + 0.5) * colW, Y = nd => 10 + nd.d * rowH;
-    const s = S.canvas('fig5', W, HH), edges = svg('g', {}, s);
-    const walk = (nd, path) => {
-      if (nd.q) for (const [c, kid] of [['y', nd.yes], ['n', nd.no]]) {
-        svg('line', { x1: X(nd), y1: Y(nd) + NH, x2: X(kid), y2: Y(kid), stroke: 'var(--muted)', 'stroke-width': 2 }, edges);
-        text(edges, (X(nd) + X(kid)) / 2 + (c === 'y' ? -6 : 6), (Y(nd) + NH + Y(kid)) / 2 + 5, c === 'y' ? '예' : '아니요', { 'text-anchor': c === 'y' ? 'end' : 'start', class: 't-b halo', 'font-size': 16 });
-        walk(kid, path + c);
-      }
-      box(nd, path);
-    };
-    const box = (nd, path) => {
-      const bw = Math.min(170, nd.span * colW - 8), x = X(nd), y = Y(nd), sel = path === st5.sel, leaf = !nd.q, pred = nd.p >= 0.5;
-      const t = tested?.get(path), hh = NH + (leaf && t ? 22 : 0), fs = bw < 112 ? 15 : 17;
-      const g = svg('g', { tabindex: 0, role: 'button', 'aria-label': `${nd.n}일 중 나쁨 ${nd.bad} ${leaf ? '잎' : qName(nd.q)}${sel ? ' (선택됨)' : ''}`, style: 'cursor:pointer' }, s);
-      const pick = () => { st5.sel = path; save5(); draw(); };
-      g.addEventListener('click', pick);
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); requestAnimationFrame(() => document.querySelector(`#fig5 [data-path="${path}"]`)?.focus()); } });
-      g.dataset.path = path;
-      svg('rect', { x: x - bw / 2, y, width: bw, height: hh, rx: 10, fill: 'var(--bg)', stroke: sel ? 'var(--accent)' : leaf ? 'var(--area)' : 'var(--ink)', 'stroke-width': sel ? 4 : leaf ? 2.5 : 1.5 }, g);
-      text(g, x, y + 21, `나쁨 ${nd.bad}/${nd.n}`, { 'text-anchor': 'middle', class: 't-b', 'font-size': 17 });
-      const w = bw - 20;
-      svg('rect', { x: x - w / 2, y: y + 29, width: w, height: 9, fill: 'var(--blue)', rx: 3 }, g);
-      svg('rect', { x: x - w / 2, y: y + 29, width: w * nd.p, height: 9, fill: 'var(--accent)', rx: 3 }, g);
-      if (!leaf) text(g, x, y + 55, qName(nd.q), { 'text-anchor': 'middle', class: 't-area t-b', 'font-size': fs });
-      else {
-        text(g, x, y + 55, `→ ${pred ? '나쁨' : '보통'}`, { 'text-anchor': 'middle', class: `t-b ${pred ? 't-accent' : 't-blue'}`, 'font-size': fs });
-        if (t) text(g, x, y + 78, `새 날 ✓${t.ok}/${t.n}`, { 'text-anchor': 'middle', class: 't-b', 'font-size': fs });
-      }
-    };
-    walk(my, '');
-    const train = G.correctQ(my, TRAIN);
-    score.set('훈련 36일 맞힘', `${train}일`); score.set('새 20일 맞힘', tested ? `${tested.ok}일` : '?'); score.set('잎 · 깊이', `${L} · ${D}`);
-    controls();
-    logBox.replaceChildren(st5.log.length ? h('table', {}, h('tr', {}, h('th', {}, '시험'), h('th', { class: 'n' }, '잎'), h('th', { class: 'n' }, '깊이'), h('th', { class: 'n' }, '훈련 36일'), h('th', { class: 'n' }, '새 20일')),
-      st5.log.map((r, i) => h('tr', {}, h('td', {}, String(i + 1)), ...[r.leaves, r.depth, r.train, r.test].map(v => h('td', { class: 'n' }, String(v)))))) : '');
-  }
-  async function runTest() {
-    const m = new Map();
-    const leafOf = (nd, r, path = '') => (nd.q ? (G.askYes(nd.q, r) ? leafOf(nd.yes, r, path + 'y') : leafOf(nd.no, r, path + 'n')) : [nd, path]);
-    tested = m; tested.ok = 0;
-    let k = 0;
-    await S.tween(1200, p => {
-      for (; k < Math.round(p * TEST.length); k++) {
-        const r = TEST[k], [lf, lp] = leafOf(my, r), ok = (lf.p >= 0.5 ? 1 : 0) === r.bad;
-        if (!m.has(lp)) m.set(lp, { n: 0, ok: 0 });
-        const c = m.get(lp);
-        c.n++; if (ok) { c.ok++; tested.ok++; }
-      }
-      draw();
-    });
-    const row = { leaves: G.leavesQ(my).length, depth: G.depthQ(my), train: G.correctQ(my, TRAIN), test: tested.ok, spec: structuredClone(st5.spec) };
-    st5.log = [...st5.log, row].slice(-8); save5(); draw();
-  }
-  draw();
-  S.Check($('chk5'), { id: 5, step: 's5', q: '[끝까지 자동]으로 키운 나무는 훈련 36일을 모두 맞힙니다. 새 20일에서는 풍속 질문 하나짜리 나무(16일)와 비교해 어떨까요?', choices: [
-    { t: '새 20일 점수는 16일로 같다. 질문을 늘려도 새 날은 더 맞히지 못했다.', ok: true, fb: '맞습니다. 훈련 점수는 34일 → 36일로 올랐지만 새 날 점수는 그대로입니다. 늘린 질문은 36일의 예외를 외운 것입니다(과대적합).' },
-    { t: '훈련을 다 맞혔으니 새 20일도 모두 맞힌다.', fb: '[끝까지 자동]을 누르고 [새 20일로 시험하기]를 눌러 보세요.' },
-    { t: '질문이 많을수록 새 날 점수도 늘 올라간다.', fb: '기록표에서 잎 수와 새 20일 점수를 비교해 보세요.' },
-  ] });
-}
-
-
 /* ---------- 정리 확인 문제 · 스프레드시트 · 결과 ---------- */
 S.initPage({
   n: 4, prefix: 's4', frame: ['모델', '손실'],
@@ -380,7 +235,6 @@ S.initPage({
       { t: '정보 이득은 1을 넘을 수 없어 계산이 틀렸기 때문이다.', fb: '두 갈래 엔트로피의 최댓값은 1이므로 1은 가능한 값입니다. 새 날짜에 쓸 수 있는지 생각해 보세요.' },
       { t: '무더기마다 카드가 한 장이라 엔트로피를 계산할 수 없기 때문이다.', fb: '한 장짜리 무더기의 엔트로피는 0으로 계산됩니다. 새 날짜를 떠올려 보세요.' },
     ] },
-    { q: '36일 전체에서 "풍속 ≤ t인가?"의 정보 이득이 가장 큰 기준값 t는 얼마일까요? (m/s, 소수 둘째 자리까지)', answer: 2.55, tol: 0.006, unit: 'm/s', fb: '맞습니다. 2.3 m/s와 2.8 m/s의 가운데인 2.55에서 이득이 약 0.722로, 바람 방향(약 0.041)보다 훨씬 큽니다.', hint: 'Step 5에서 전체 무더기를 고르고 t를 움직이며 이득 곡선이 가장 높은 곳을 찾아보세요. 이웃한 두 풍속의 가운데 값입니다.' },
   ],
 });
 SheetPanel($('sheet'), {
@@ -389,4 +243,4 @@ SheetPanel($('sheet'), {
   rows: () => H12,
   formulas: ['서풍 날 수:     =COUNTIF(B2:B13,"서풍")', '서풍 중 나쁨:   =COUNTIFS(B2:B13,"서풍",E2:E13,1)', '나쁨 비율 p:    =H3/H2', '엔트로피:       =-(p*LOG(p,2)+(1-p)*LOG(1-p,2))   (p가 0이나 1이면 0)', '지니:           =1-p^2-(1-p)^2'],
 });
-S.ResultCode($('result'), { prefix: 'AIM4', payload: () => ({ review: S.reviewReport(), first: st.q1 ?? st.spec.key, tree: st.spec, correct: tree ? G.treeCorrect(tree) : null, mytree: st5.spec, mytrain: G.correctQ(my, TRAIN), tests: st5.log.map(({ spec, ...r }) => r) }) });
+S.ResultCode($('result'), { prefix: 'AIM4', payload: () => ({ review: S.reviewReport(), first: st.q1 ?? st.spec.key, tree: st.spec, correct: tree ? G.treeCorrect(tree) : null }) });
